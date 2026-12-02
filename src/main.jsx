@@ -7,13 +7,17 @@ import {
   Banknote,
   CalendarClock,
   CalendarDays,
+  Camera,
   Check,
   CheckCircle2,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
   Download,
+  FileSpreadsheet,
+  FileText,
   Globe,
+  HandCoins,
   Landmark,
   Lock,
   LogOut,
@@ -55,25 +59,33 @@ const supabase = supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supa
 const TEXT = {
   bm: {
     eyebrow: 'KEWANGAN PERIBADI ANDA',
+    groups: {
+      overview: 'OVERVIEW',
+      money: 'MONEY MANAGEMENT',
+      planning: 'PLANNING',
+      records: 'MONITORING & RECORDS',
+    },
     nav: {
       overview: 'Ringkasan',
       income: 'Pendapatan',
-      budget: 'Bajet',
       expenses: 'Belanja',
-      recurring: 'Bil Tetap',
-      savings: 'Simpanan & Tabung',
       accounts: 'Akaun',
-      report: 'Laporan',
+      budget: 'Bajet',
+      recurring: 'Bil Tetap',
+      debts: 'Hutang',
+      savings: 'Simpanan & Tabung',
+      report: 'Laporan & Ramalan',
     },
     titles: {
       overview: 'Perancangan kewangan bermula di sini.',
       income: 'Pengurusan pendapatan',
-      budget: 'Tetapan bajet bulanan',
-      expenses: 'Perbelanjaan harian & tol',
-      recurring: 'Bil berulang & komitmen',
-      savings: 'Simpanan & Tabung Sasaran',
+      expenses: 'Perbelanjaan harian & kalendar',
       accounts: 'Akaun, tabung & pindahan',
-      report: 'Laporan kewangan bulanan',
+      budget: 'Tetapan bajet bulanan',
+      recurring: 'Bil berulang & komitmen',
+      debts: 'Pengurusan hutang & pinjaman',
+      savings: 'Simpanan & Tabung Sasaran',
+      report: 'Laporan bulanan & ramalan tunai',
     },
     loginBtn: 'Log masuk',
     signupBtn: 'Daftar akaun',
@@ -144,8 +156,8 @@ const TEXT = {
     expSearchPh: 'Cari kategori atau nota...',
     expAllCats: 'Semua kategori',
     expEmpty: 'Tiada transaksi sepadan dengan carian/filter.',
-    expCalTitle: 'Kalendar perbelanjaan',
-    expCalSub: 'Pilih tarikh untuk tapis transaksi hari tersebut.',
+    expCalTitle: 'Kalendar kewangan bersepadu',
+    expCalSub: 'Gabungan tarikh belanja, gaji, bil tetap, hutang & tabung. Klik tarikh untuk tapis.',
     expEditTitle: 'Sunting transaksi',
     expEditSub: 'Baki akaun akan dilaraskan bersama rekod transaksi.',
     // Recurring
@@ -166,6 +178,26 @@ const TEXT = {
     recEditTitle: 'Sunting komitmen berulang',
     recEditSub: 'Kemas kini maklumat bil berulang atau status aktifnya.',
     recEmpty: 'Tiada bil atau komitmen berulang didaftarkan lagi.',
+    // Debts
+    debtPayableTotal: 'Baki hutang perlu dibayar',
+    debtReceivableTotal: 'Baki orang hutang anda',
+    debtActiveCount: 'Rekod hutang aktif',
+    debtAddTitle: 'Tambah rekod hutang',
+    debtAddSub: 'Asingkan hutang yang perlu anda bayar daripada hutang orang lain kepada anda.',
+    debtTypeLbl: 'Jenis hutang',
+    debtTypePay: 'Hutang Saya Bayar (Payable)',
+    debtTypeRec: 'Orang Hutang Saya (Receivable)',
+    debtPartyLbl: 'Nama pemberi / penerima hutang',
+    debtTitleLbl: 'Perkara / Tajuk hutang',
+    debtPrincipalLbl: 'Jumlah asal (RM)',
+    debtStartLbl: 'Tarikh mula',
+    debtDueLbl: 'Tarikh perlu dibayar',
+    debtSaveBtn: 'Simpan rekod hutang',
+    debtListPayTitle: 'Hutang saya perlu bayar (Payables)',
+    debtListRecTitle: 'Hutang orang kepada saya (Receivables)',
+    debtPayBtn: 'Bayar Separa',
+    debtSettleBtn: 'Terima Bayaran',
+    debtEmpty: 'Tiada rekod hutang dalam kategori ini.',
     // Savings & Goals
     savTotalAcc: n => `Jumlah dalam ${n} akaun simpanan`,
     savThisMonth: 'Simpanan bulan ini',
@@ -201,36 +233,46 @@ const TEXT = {
     accTrfHist: 'Sejarah pindahan',
     accActHist: 'Aktiviti akaun',
     accActSub: 'Semua aktiviti akaun termasuk pendapatan, perbelanjaan, eWallet, Cash dan pindahan.',
-    // Report
+    // Report & Forecast
     repSpent: 'Dibelanjakan',
     repVsPrev: 'Berbanding bulan lepas',
     repNeedsLeft: 'Baki bajet keperluan',
-    repTitle: 'Laporan perbelanjaan',
+    repTitle: 'Laporan perbelanjaan & eksport',
     repDailyTitle: 'Perbelanjaan harian',
+    forecastTitle: 'Ramalan Aliran Tunai (Hujung Bulan & 30 Hari)',
+    forecastSub: 'Anggaran berdasarkan baki semasa, pendapatan dijangka, serta bil berulang/hutang belum dibayar.',
     saveChanges: 'Simpan perubahan',
     cancel: 'Batal',
   },
   en: {
     eyebrow: 'YOUR FINANCE AT A GLANCE',
+    groups: {
+      overview: 'OVERVIEW',
+      money: 'MONEY MANAGEMENT',
+      planning: 'PLANNING',
+      records: 'MONITORING & RECORDS',
+    },
     nav: {
       overview: 'Overview',
       income: 'Income',
-      budget: 'Budget',
       expenses: 'Expenses',
-      recurring: 'Recurring',
-      savings: 'Savings & Goals',
       accounts: 'Accounts',
-      report: 'Report',
+      budget: 'Budget',
+      recurring: 'Recurring',
+      debts: 'Debts',
+      savings: 'Savings & Goals',
+      report: 'Report & Forecast',
     },
     titles: {
       overview: 'Good budgeting starts here.',
       income: 'Income management',
-      budget: 'Monthly budget settings',
-      expenses: 'Daily expenses & toll',
-      recurring: 'Recurring bills & commitments',
-      savings: 'Savings & Goal Tabung',
+      expenses: 'Daily expenses & calendar',
       accounts: 'Accounts, tabung & transfers',
-      report: 'Monthly report',
+      budget: 'Monthly budget settings',
+      recurring: 'Recurring bills & commitments',
+      debts: 'Debt & loan management',
+      savings: 'Savings & Goal Tabung',
+      report: 'Monthly report & cashflow forecast',
     },
     loginBtn: 'Log in',
     signupBtn: 'Create account',
@@ -301,8 +343,8 @@ const TEXT = {
     expSearchPh: 'Search category or note...',
     expAllCats: 'All categories',
     expEmpty: 'No transactions match your search/filter.',
-    expCalTitle: 'Spending calendar',
-    expCalSub: 'Select a date to filter transactions for that day.',
+    expCalTitle: 'Unified financial calendar',
+    expCalSub: 'Combines expenses, payday, recurring bills, debts & savings goals. Click a date to filter.',
     expEditTitle: 'Edit transaction',
     expEditSub: 'Your account balance will automatically adjust with this edit.',
     // Recurring
@@ -323,6 +365,26 @@ const TEXT = {
     recEditTitle: 'Edit recurring commitment',
     recEditSub: 'Update bill details, schedule, or active status.',
     recEmpty: 'No recurring bills or commitments registered yet.',
+    // Debts
+    debtPayableTotal: 'Outstanding debt to pay',
+    debtReceivableTotal: 'Owed to you (Receivable)',
+    debtActiveCount: 'Active debt records',
+    debtAddTitle: 'Add debt record',
+    debtAddSub: 'Separate debts you owe from money others owe you.',
+    debtTypeLbl: 'Debt direction',
+    debtTypePay: 'Debt I Owe (Payable)',
+    debtTypeRec: 'Owed to Me (Receivable)',
+    debtPartyLbl: 'Lender / Borrower name',
+    debtTitleLbl: 'Debt title / item',
+    debtPrincipalLbl: 'Original principal (RM)',
+    debtStartLbl: 'Start date',
+    debtDueLbl: 'Due date',
+    debtSaveBtn: 'Save debt record',
+    debtListPayTitle: 'Debts I owe (Payables)',
+    debtListRecTitle: 'Debts owed to me (Receivables)',
+    debtPayBtn: 'Record Payment',
+    debtSettleBtn: 'Receive Payment',
+    debtEmpty: 'No debt records in this section.',
     // Savings & Goals
     savTotalAcc: n => `Total in ${n} savings account(s)`,
     savThisMonth: 'Saved this month',
@@ -358,12 +420,14 @@ const TEXT = {
     accTrfHist: 'Transfers history',
     accActHist: 'Account activity',
     accActSub: 'All account movements including income, expenses, eWallet, cash, and transfers.',
-    // Report
+    // Report & Forecast
     repSpent: 'Spent',
     repVsPrev: 'Vs previous month',
     repNeedsLeft: 'Needs budget left',
-    repTitle: 'Spending report',
+    repTitle: 'Spending report & export',
     repDailyTitle: 'Daily spending',
+    forecastTitle: 'Cashflow Forecast (Month-End & 30 Days)',
+    forecastSub: 'Projected from current balance, expected income, and unpaid recurring/debt commitments.',
     saveChanges: 'Save changes',
     cancel: 'Cancel',
   },
@@ -384,6 +448,17 @@ const money = v =>
 const todayStr = () => {
   const d = new Date();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+};
+
+const formatDisplayDate = (iso, lang = 'en') => {
+  if (!iso) return lang === 'bm' ? 'Pilih tarikh' : 'Select date';
+  const [y, m, d] = iso.split('-').map(Number);
+  if (!y || !m || !d) return iso;
+  return new Date(y, m - 1, d).toLocaleDateString(lang === 'bm' ? 'ms-MY' : 'en-GB', {
+    day: '2-digit',
+    month: 'short',
+    year: 'numeric',
+  });
 };
 
 const currentMonth = () => todayStr().slice(0, 7);
@@ -515,6 +590,128 @@ function GlassSelect({ value, onChange, options, placeholder = 'Select...' }) {
   );
 }
 
+/* --- CUSTOM LIQUID GLASS DATE PICKER --- */
+function GlassDatePicker({ value, onChange, lang = 'en', openUp = false, allowClear = false }) {
+  const [open, setOpen] = useState(false);
+  const baseIso = value || todayStr();
+  const [viewYear, setViewYear] = useState(() => Number(baseIso.slice(0, 4)));
+  const [viewMonth, setViewMonth] = useState(() => Number(baseIso.slice(5, 7)) - 1);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    if (value && value.length >= 7) {
+      setViewYear(Number(value.slice(0, 4)));
+      setViewMonth(Number(value.slice(5, 7)) - 1);
+    }
+  }, [value]);
+
+  useEffect(() => {
+    const handleOutside = e => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
+  const shiftCalMonth = delta => {
+    const d = new Date(viewYear, viewMonth + delta, 1);
+    setViewYear(d.getFullYear());
+    setViewMonth(d.getMonth());
+  };
+
+  const monthTitle = new Date(viewYear, viewMonth, 1).toLocaleDateString(
+    lang === 'bm' ? 'ms-MY' : 'en-MY',
+    { month: 'long', year: 'numeric' }
+  );
+
+  const firstWeekday = (new Date(viewYear, viewMonth, 1).getDay() + 6) % 7;
+  const totalDays = new Date(viewYear, viewMonth + 1, 0).getDate();
+  const today = todayStr();
+
+  return (
+    <div className={`glass-date-wrap ${open ? 'open' : ''}`} ref={ref}>
+      <button type="button" className="glass-date-trigger" onClick={() => setOpen(o => !o)}>
+        <span>{formatDisplayDate(value, lang)}</span>
+        <CalendarDays size={15} style={{ opacity: 0.72, flexShrink: 0 }} />
+      </button>
+
+      {open && (
+        <div className={`glass-date-popover ${openUp ? 'open-up' : ''}`}>
+          <div className="glass-date-head">
+            <button type="button" className="icon-btn" onClick={() => shiftCalMonth(-1)}>
+              <ChevronLeft size={15} />
+            </button>
+            <b>{monthTitle}</b>
+            <button type="button" className="icon-btn" onClick={() => shiftCalMonth(1)}>
+              <ChevronRight size={15} />
+            </button>
+          </div>
+
+          <div className="glass-date-weekdays">
+            {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(w => (
+              <span key={w}>{w}</span>
+            ))}
+          </div>
+
+          <div className="glass-date-grid">
+            {Array.from({ length: firstWeekday }, (_, i) => (
+              <span key={'pad_' + i} />
+            ))}
+            {Array.from({ length: totalDays }, (_, i) => {
+              const dNum = i + 1;
+              const iso = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(dNum).padStart(2, '0')}`;
+              const isSelected = iso === value;
+              const isToday = iso === today;
+              return (
+                <button
+                  type="button"
+                  key={iso}
+                  className={`glass-date-cell ${isSelected ? 'selected' : ''} ${isToday && !isSelected ? 'today' : ''}`}
+                  onClick={() => {
+                    onChange(iso);
+                    setOpen(false);
+                  }}
+                >
+                  {dNum}
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="glass-date-foot">
+            {allowClear && value ? (
+              <button
+                type="button"
+                className="text-btn"
+                style={{ fontSize: 11.5, color: 'var(--red)' }}
+                onClick={() => {
+                  onChange('');
+                  setOpen(false);
+                }}
+              >
+                {lang === 'bm' ? 'Kosongkan' : 'Clear'}
+              </button>
+            ) : (
+              <span />
+            )}
+            <button
+              type="button"
+              className="text-btn"
+              style={{ fontSize: 11.5 }}
+              onClick={() => {
+                onChange(today);
+                setOpen(false);
+              }}
+            >
+              {lang === 'bm' ? 'Hari Ini' : 'Today'}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
 /* --- CUSTOM LIQUID GLASS MONTH PICKER --- */
 function GlassMonthPicker({ value, onChange, label, lang }) {
   const [open, setOpen] = useState(false);
@@ -614,7 +811,6 @@ function App() {
   const [authBusy, setAuthBusy] = useState(false);
   const [authMsg, setAuthMsg] = useState('');
 
-  // Flag so Welcome Modal ONLY shows after user clicks Log In / Sign Up (not on tab refocus)
   const isManualLoginRef = useRef(false);
   const [showWelcome, setShowWelcome] = useState(false);
   const [editingUsername, setEditingUsername] = useState(false);
@@ -629,14 +825,12 @@ function App() {
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState('');
 
-  // Auto-dismiss floating toast after 4 seconds
   useEffect(() => {
     if (!notice) return;
     const timer = setTimeout(() => setNotice(''), 4000);
     return () => clearTimeout(timer);
   }, [notice]);
 
-  // Auto-logout after 30 minutes of inactivity
   useEffect(() => {
     if (!session || !supabase) return;
     let idleTimer;
@@ -668,6 +862,7 @@ function App() {
   const [savings, setSavings] = useState([]);
   const [incomes, setIncomes] = useState([]);
   const [recurring, setRecurring] = useState([]);
+  const [debts, setDebts] = useState([]);
   const [accounts, setAccounts] = useState([]);
   const [accountEntries, setAccountEntries] = useState([]);
   const [transfers, setTransfers] = useState([]);
@@ -677,12 +872,14 @@ function App() {
   const [newCatMode, setNewCatMode] = useState('fixed');
   const [newCatBudget, setNewCatBudget] = useState('');
 
-  // Expense form
+  // Expense form + Receipt
   const [amount, setAmount] = useState('');
   const [expenseAccount, setExpenseAccount] = useState('');
   const [category, setCategory] = useState('Makan');
   const [date, setDate] = useState(todayStr);
   const [note, setNote] = useState('');
+  const [receiptFile, setReceiptFile] = useState(null);
+  const [previewReceiptUrl, setPreviewReceiptUrl] = useState('');
 
   // Expense filters & modal edit
   const [txSearch, setTxSearch] = useState('');
@@ -716,6 +913,18 @@ function App() {
     account_id: '',
     active: true,
   });
+
+  // Debt form & payment modal
+  const [debtType, setDebtType] = useState('payable');
+  const [debtParty, setDebtParty] = useState('');
+  const [debtTitle, setDebtTitle] = useState('');
+  const [debtPrincipal, setDebtPrincipal] = useState('');
+  const [debtStartDate, setDebtStartDate] = useState(todayStr);
+  const [debtDueDate, setDebtDueDate] = useState('');
+  const [payingDebtObj, setPayingDebtObj] = useState(null);
+  const [debtPayAmount, setDebtPayAmount] = useState('');
+  const [debtPayAccount, setDebtPayAccount] = useState('');
+  const [debtPayDate, setDebtPayDate] = useState(todayStr);
 
   // Manual savings form
   const [saveType, setSaveType] = useState('deposit');
@@ -960,7 +1169,7 @@ function App() {
     const prevFirst = pm + '-01';
     const prevLast = pm + '-' + String(monthEnd(pm)).padStart(2, '0');
 
-    const [a, b, c, d, e, prevTxRes, prevTollRes, prevIncRes] = await Promise.all([
+    const [a, b, c, d, e, debtRes, prevTxRes, prevTollRes, prevIncRes] = await Promise.all([
       supabase
         .from('transactions')
         .select('*')
@@ -995,6 +1204,11 @@ function App() {
         .eq('user_id', uid)
         .order('next_due_date', { ascending: true }),
       supabase
+        .from('debts')
+        .select('*')
+        .eq('user_id', uid)
+        .order('created_at', { ascending: false }),
+      supabase
         .from('transactions')
         .select('amount')
         .eq('user_id', uid)
@@ -1021,6 +1235,9 @@ function App() {
     setSavings(c.data || []);
     setIncomes(d.data || []);
     setRecurring(e.data || []);
+    if (!debtRes.error) {
+      setDebts(debtRes.data || []);
+    }
 
     const pSpent =
       (prevTxRes.data || []).reduce((s, x) => s + safeNum(x.amount), 0) +
@@ -1084,6 +1301,7 @@ function App() {
       setExpenseAccount(prev => (loadedAccounts.some(x => x.id === prev) ? prev : defaultExpenseAcc));
       setIncAccount(prev => (loadedAccounts.some(x => x.id === prev) ? prev : defaultExpenseAcc));
       setRecAccount(prev => (loadedAccounts.some(x => x.id === prev) ? prev : defaultExpenseAcc));
+      setDebtPayAccount(prev => (loadedAccounts.some(x => x.id === prev) ? prev : defaultExpenseAcc));
       setFromAccount(prev => (loadedAccounts.some(x => x.id === prev) ? prev : loadedAccounts[0].id));
       setToAccount(prev =>
         loadedAccounts.some(x => x.id === prev) ? prev : loadedAccounts[1]?.id || loadedAccounts[0].id
@@ -1228,6 +1446,23 @@ function App() {
     if (r.frequency === 'yearly') return s + amt / 12;
     return s + amt;
   }, 0);
+
+  // Debts summary
+  const payableDebts = debts.filter(d => d.debt_type === 'payable');
+  const receivableDebts = debts.filter(d => d.debt_type === 'receivable');
+  const totalPayableLeft = payableDebts.reduce((s, d) => s + Math.max(0, safeNum(d.principal) - safeNum(d.repaid)), 0);
+  const totalReceivableLeft = receivableDebts.reduce((s, d) => s + Math.max(0, safeNum(d.principal) - safeNum(d.repaid)), 0);
+  const activeDebtsCount = debts.filter(d => safeNum(d.principal) - safeNum(d.repaid) > 0.001).length;
+
+  // Cashflow Forecast (anti-double-count for already paid recurring bills)
+  const unpaidUpcomingRecurringMonth = activeRecurring
+    .filter(r => r.next_due_date?.startsWith(month) && !(r.last_paid_date || '').startsWith(month))
+    .reduce((s, r) => s + safeNum(r.amount), 0);
+  const duePayableDebtsMonth = payableDebts
+    .filter(d => d.due_date?.startsWith(month) && safeNum(d.principal) - safeNum(d.repaid) > 0.001)
+    .reduce((s, d) => s + Math.max(0, safeNum(d.principal) - safeNum(d.repaid)), 0);
+  const forecastMonthEndBalance =
+    totalAccountBalance + totalExpectedIncome - unpaidUpcomingRecurringMonth - duePayableDebtsMonth;
 
   function updateBudget(field, value) {
     setBudget(b => ({ ...b, [field]: value }));
@@ -1633,7 +1868,8 @@ function App() {
       rule.category,
       `Recurring: ${rule.title}`,
       payDate,
-      rule.account_id
+      rule.account_id,
+      null
     );
     if (!ok) return;
 
@@ -1677,7 +1913,134 @@ function App() {
     loadRecords(month);
   }
 
-  async function recordExpenseItem(txAmount, txCategory, txNote, txDate, txAccId) {
+  // Debt actions
+  async function addDebtRecord(e) {
+    e.preventDefault();
+    if (submitting) return;
+    const party = debtParty.trim();
+    const title = debtTitle.trim();
+    const principal = Number(debtPrincipal);
+    if (!party || !title || !principal || principal <= 0) {
+      setNotice(msg('Sila lengkapkan nama, tajuk dan jumlah asal hutang.', 'Please fill in party name, title, and principal amount.'));
+      return;
+    }
+
+    setSubmitting(true);
+    const { error } = await supabase.from('debts').insert({
+      user_id: session.user.id,
+      debt_type: debtType,
+      party_name: party,
+      title,
+      principal,
+      repaid: 0,
+      start_date: debtStartDate || todayStr(),
+      due_date: debtDueDate || null,
+      status: 'active',
+    });
+    setSubmitting(false);
+
+    if (error) {
+      setNotice(
+        msg(
+          'Pastikan skrip SQL jadual hutang sudah dijalankan di Supabase: ',
+          'Ensure the debts SQL table has been created in Supabase: '
+        ) + error.message
+      );
+      return;
+    }
+
+    setDebtParty('');
+    setDebtTitle('');
+    setDebtPrincipal('');
+    setDebtDueDate('');
+    setNotice(msg(`Rekod hutang "${title}" (${money(principal)}) disimpan.`, `Debt record "${title}" (${money(principal)}) saved.`));
+    loadRecords(month);
+  }
+
+  function openDebtPaymentModal(debt) {
+    const left = Math.max(0, safeNum(debt.principal) - safeNum(debt.repaid));
+    setPayingDebtObj(debt);
+    setDebtPayAmount(String(left.toFixed(2)));
+    setDebtPayDate(todayStr());
+  }
+
+  async function submitDebtPayment(e) {
+    e.preventDefault();
+    if (submitting || !payingDebtObj) return;
+    const debt = payingDebtObj;
+    const amt = Number(debtPayAmount);
+    const left = Math.max(0, safeNum(debt.principal) - safeNum(debt.repaid));
+    if (!amt || amt <= 0 || amt > left + 0.001) {
+      setNotice(msg(`Amaun bayaran mesti antara RM 0.01 dan ${money(left)}.`, `Amount must be between RM 0.01 and ${money(left)}.`));
+      return;
+    }
+
+    const acc = accountRows.find(a => a.id === debtPayAccount);
+    if (debt.debt_type === 'payable' && (!acc || acc.balance < amt - 0.001)) {
+      setNotice(msg(`Baki ${acc?.name || 'akaun'} tidak mencukupi.`, `Insufficient balance in ${acc?.name || 'account'}.`));
+      return;
+    }
+
+    setSubmitting(true);
+    const newRepaid = Number((safeNum(debt.repaid) + amt).toFixed(2));
+    const isSettled = newRepaid >= safeNum(debt.principal) - 0.001;
+
+    const { error } = await supabase
+      .from('debts')
+      .update({ repaid: newRepaid, status: isSettled ? 'settled' : 'active' })
+      .eq('id', debt.id)
+      .eq('user_id', session.user.id);
+
+    if (!error && debtPayAccount) {
+      await supabase.from('account_entries').insert({
+        user_id: session.user.id,
+        account_id: debtPayAccount,
+        amount: amt,
+        entry_type: debt.debt_type === 'payable' ? 'debit' : 'credit',
+        source_type: 'debt',
+        source_id: debt.id,
+        note: `${debt.debt_type === 'payable' ? 'Bayar hutang' : 'Terima hutang'}: ${debt.title} (${debt.party_name})`,
+        entry_date: debtPayDate,
+      });
+    }
+
+    setSubmitting(false);
+    if (error) {
+      setNotice(error.message);
+      return;
+    }
+
+    setPayingDebtObj(null);
+    setNotice(
+      debt.debt_type === 'payable'
+        ? msg(`Bayaran ${money(amt)} untuk "${debt.title}" direkodkan!`, `Payment of ${money(amt)} for "${debt.title}" recorded!`)
+        : msg(`Bayaran diterima ${money(amt)} daripada ${debt.party_name}!`, `Received ${money(amt)} from ${debt.party_name}!`)
+    );
+    loadRecords(month);
+    loadAccounts();
+  }
+
+  async function removeDebtRecord(id) {
+    const { error } = await supabase.from('debts').delete().eq('id', id).eq('user_id', session.user.id);
+    if (error) {
+      setNotice(error.message);
+      return;
+    }
+    setNotice(msg('Rekod hutang telah dipadam.', 'Debt record deleted.'));
+    loadRecords(month);
+  }
+
+  async function viewReceiptImage(path) {
+    if (!path) return;
+    const { data, error } = await supabase.storage.from('receipts').createSignedUrl(path, 300);
+    if (error || !data?.signedUrl) {
+      setNotice(msg('Gagal membuka gambar resit.', 'Failed to load receipt image.'));
+      return;
+    }
+    setPreviewReceiptUrl(data.signedUrl);
+  }
+
+  async function recordExpenseItem(txAmount, txCategory, txNote, txDate, txAccId, fileObj) {
     if (submitting) return false;
     const value = Number(txAmount);
     if (!value || value <= 0) return false;
@@ -1727,16 +2090,29 @@ function App() {
     }
 
     setSubmitting(true);
+    let uploadedPath = null;
+    if (fileObj) {
+      const ext = fileObj.name.split('.').pop() || 'jpg';
+      const path = `${session.user.id}/${Date.now()}.${ext}`;
+      const up = await supabase.storage.from('receipts').upload(path, fileObj);
+      if (!up.error) {
+        uploadedPath = path;
+      }
+    }
+
+    const insertPayload = {
+      user_id: session.user.id,
+      amount: value,
+      category: txCategory,
+      note: txNote,
+      spent_on: txDate,
+      account_id: txAccId,
+      ...(uploadedPath ? { receipt_path: uploadedPath } : {}),
+    };
+
     const { data, error } = await supabase
       .from('transactions')
-      .insert({
-        user_id: session.user.id,
-        amount: value,
-        category: txCategory,
-        note: txNote,
-        spent_on: txDate,
-        account_id: txAccId,
-      })
+      .insert(insertPayload)
       .select()
       .single();
 
@@ -1778,10 +2154,11 @@ function App() {
 
   async function addTx(e) {
     e.preventDefault();
-    const ok = await recordExpenseItem(amount, category, note, date, expenseAccount);
+    const ok = await recordExpenseItem(amount, category, note, date, expenseAccount, receiptFile);
     if (ok) {
       setAmount('');
       setNote('');
+      setReceiptFile(null);
     }
   }
 
@@ -1792,7 +2169,7 @@ function App() {
         : effectiveCategories[0]?.name || 'Wants';
     const targetAcc =
       preset.preferEwallet && tngAccountObj ? tngAccountObj.id : expenseAccount;
-    await recordExpenseItem(preset.amount, validCat, preset.note, date, targetAcc);
+    await recordExpenseItem(preset.amount, validCat, preset.note, date, targetAcc, null);
   }
 
   function beginEditTx(x) {
@@ -2245,7 +2622,8 @@ function App() {
     loadAccounts();
   }
 
-  function exportMonthlyCSV() {
+  // Export CSV / Excel (.xls) / Print PDF
+  function exportMonthlyFile(format = 'csv') {
     const escapeCsv = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
     const rows = [
       ['Date', 'Type', 'Category / Source', 'Account', 'Amount (RM)', 'Note'],
@@ -2277,20 +2655,46 @@ function App() {
       ]),
     ];
 
-    const csvContent = rows.map(r => r.map(escapeCsv).join(',')).join('\n');
-    const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+    if (format === 'pdf') {
+      const w = window.open('', '_blank');
+      if (!w) return;
+      const trs = rows
+        .slice(1)
+        .map(r => `<tr>${r.map(c => `<td style="padding:8px;border-bottom:1px solid #e2e8f0">${c}</td>`).join('')}</tr>`)
+        .join('');
+      w.document.write(`
+        <html><head><title>My Budget Tracker - ${monthLabel}</title></head>
+        <body style="font-family:sans-serif;padding:24px;color:#0f172a">
+          <h2>My Budget Tracker · ${monthLabel}</h2>
+          <p>Income: <b>${money(budget.income)}</b> | Spent: <b>${money(spent)}</b> | Remaining Needs: <b>${money(remaining)}</b></p>
+          <table style="width:100%;border-collapse:collapse;font-size:12px;text-align:left">
+            <thead><tr>${rows[0].map(h => `<th style="padding:8px;background:#f1f5f9">${h}</th>`).join('')}</tr></thead>
+            <tbody>${trs}</tbody>
+          </table>
+          <script>window.onload = () => { window.print(); }</script>
+        </body></html>
+      `);
+      w.document.close();
+      return;
+    }
+
+    const sep = format === 'xls' ? '\t' : ',';
+    const content = rows.map(r => r.map(escapeCsv).join(sep)).join('\n');
+    const mime = format === 'xls' ? 'application/vnd.ms-excel;charset=utf-8;' : 'text/csv;charset=utf-8;';
+    const ext = format === 'xls' ? 'xls' : 'csv';
+    const blob = new Blob([content], { type: mime });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.setAttribute('download', `MyBudgetTracker_${month}.csv`);
+    link.setAttribute('download', `MyBudgetTracker_${month}.${ext}`);
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
     setNotice(
       msg(
-        `Fail sandaran MyBudgetTracker_${month}.csv berjaya dimuat turun.`,
-        `Backup file MyBudgetTracker_${month}.csv downloaded.`
+        `Fail MyBudgetTracker_${month}.${ext} berjaya dimuat turun.`,
+        `File MyBudgetTracker_${month}.${ext} downloaded.`
       )
     );
   }
@@ -2433,6 +2837,25 @@ function App() {
         </div>
       )}
 
+      {/* RECEIPT IMAGE PREVIEW MODAL */}
+      {previewReceiptUrl && (
+        <div className="modal-overlay" onClick={() => setPreviewReceiptUrl('')}>
+          <div className="glass-modal" onClick={e => e.stopPropagation()} style={{ maxWidth: 520 }}>
+            <div className="section-head" style={{ marginBottom: 12 }}>
+              <h3>{msg('Pratonton Resit', 'Receipt Preview')}</h3>
+              <button type="button" className="icon-btn" onClick={() => setPreviewReceiptUrl('')}>
+                ×
+              </button>
+            </div>
+            <img
+              src={previewReceiptUrl}
+              alt="Receipt"
+              style={{ width: '100%', borderRadius: 16, maxHeight: '70vh', objectFit: 'contain' }}
+            />
+          </div>
+        </div>
+      )}
+
       {/* WELCOME MODAL (ONLY ON ACTUAL MANUAL LOGIN) */}
       {showWelcome && (() => {
         const nearOrDoneGoals = savingsGoals.filter(g => {
@@ -2541,11 +2964,10 @@ function App() {
                 options={categoryOptions}
               />
               <label>{t.incDateLbl}</label>
-              <input
-                type="date"
-                required
+              <GlassDatePicker
                 value={editTxForm.spent_on}
-                onChange={e => setEditTxForm(f => ({ ...f, spent_on: e.target.value }))}
+                onChange={val => setEditTxForm(f => ({ ...f, spent_on: val }))}
+                lang={lang}
               />
               <label>{t.incNoteLbl}</label>
               <input
@@ -2666,11 +3088,10 @@ function App() {
                 options={freqOptions}
               />
               <label>{t.recNextDueLbl}</label>
-              <input
-                type="date"
-                required
+              <GlassDatePicker
                 value={editRecForm.next_due_date}
-                onChange={e => setEditRecForm(f => ({ ...f, next_due_date: e.target.value }))}
+                onChange={val => setEditRecForm(f => ({ ...f, next_due_date: val }))}
+                lang={lang}
               />
               <label>{t.recCatLbl}</label>
               <GlassSelect
@@ -2716,6 +3137,55 @@ function App() {
         </div>
       )}
 
+      {/* MODAL POPUP: DEBT PARTIAL PAYMENT */}
+      {payingDebtObj && (
+        <div className="modal-overlay" onClick={() => setPayingDebtObj(null)}>
+          <div className="glass-modal" onClick={e => e.stopPropagation()}>
+            <div className="section-head">
+              <div>
+                <h3>
+                  {payingDebtObj.debt_type === 'payable' ? t.debtPayBtn : t.debtSettleBtn} · {payingDebtObj.title}
+                </h3>
+                <p className="muted">
+                  {payingDebtObj.party_name} · {msg('Baki:', 'Left:')}{' '}
+                  {money(Math.max(0, safeNum(payingDebtObj.principal) - safeNum(payingDebtObj.repaid)))}
+                </p>
+              </div>
+              <button type="button" className="icon-btn" onClick={() => setPayingDebtObj(null)}>
+                ×
+              </button>
+            </div>
+            <form className="form" onSubmit={submitDebtPayment}>
+              <label>{t.incAmountLbl}</label>
+              <input
+                type="number"
+                min="0.01"
+                step="0.01"
+                required
+                autoFocus
+                value={debtPayAmount}
+                onChange={e => setDebtPayAmount(e.target.value)}
+              />
+              <label>
+                {payingDebtObj.debt_type === 'payable' ? t.expPaidFrom : t.incAccLbl}
+              </label>
+              <GlassSelect value={debtPayAccount} onChange={setDebtPayAccount} options={accountOptions} />
+              <label>{t.incDateLbl}</label>
+              <GlassDatePicker value={debtPayDate} onChange={setDebtPayDate} lang={lang} />
+              <div className="auth-actions">
+                <button type="submit" className="primary" disabled={submitting}>
+                  {submitting ? '...' : t.saveChanges}
+                </button>
+                <button type="button" className="secondary" onClick={() => setPayingDebtObj(null)}>
+                  {t.cancel}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* GROUPED LIQUID GLASS SIDEBAR */}
       <aside className="sidebar">
         <div className="brand">
           <div className="logo">
@@ -2727,21 +3197,40 @@ function App() {
           </div>
         </div>
         <nav>
-          {[
-            ['overview', t.nav.overview, Wallet],
-            ['income', t.nav.income, ArrowDownCircle],
-            ['budget', t.nav.budget, Settings],
-            ['expenses', t.nav.expenses, Receipt],
-            ['recurring', t.nav.recurring, Repeat],
-            ['savings', t.nav.savings, Vault],
-            ['accounts', t.nav.accounts, Landmark],
-            ['report', t.nav.report, TrendingUp],
-          ].map(([id, label, Icon]) => (
-            <button key={id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>
-              <Icon size={18} />
-              {label}
-            </button>
-          ))}
+          <span className="nav-group-label">{t.groups.overview}</span>
+          <button className={tab === 'overview' ? 'active' : ''} onClick={() => setTab('overview')}>
+            <Wallet size={17} /> {t.nav.overview}
+          </button>
+
+          <span className="nav-group-label">{t.groups.money}</span>
+          <button className={tab === 'income' ? 'active' : ''} onClick={() => setTab('income')}>
+            <ArrowDownCircle size={17} /> {t.nav.income}
+          </button>
+          <button className={tab === 'expenses' ? 'active' : ''} onClick={() => setTab('expenses')}>
+            <Receipt size={17} /> {t.nav.expenses}
+          </button>
+          <button className={tab === 'accounts' ? 'active' : ''} onClick={() => setTab('accounts')}>
+            <Landmark size={17} /> {t.nav.accounts}
+          </button>
+
+          <span className="nav-group-label">{t.groups.planning}</span>
+          <button className={tab === 'budget' ? 'active' : ''} onClick={() => setTab('budget')}>
+            <Settings size={17} /> {t.nav.budget}
+          </button>
+          <button className={tab === 'recurring' ? 'active' : ''} onClick={() => setTab('recurring')}>
+            <Repeat size={17} /> {t.nav.recurring}
+          </button>
+          <button className={tab === 'debts' ? 'active' : ''} onClick={() => setTab('debts')}>
+            <HandCoins size={17} /> {t.nav.debts}
+          </button>
+          <button className={tab === 'savings' ? 'active' : ''} onClick={() => setTab('savings')}>
+            <Vault size={17} /> {t.nav.savings}
+          </button>
+
+          <span className="nav-group-label">{t.groups.records}</span>
+          <button className={tab === 'report' ? 'active' : ''} onClick={() => setTab('report')}>
+            <TrendingUp size={17} /> {t.nav.report}
+          </button>
         </nav>
         <div className="side-bottom">
           <div className="month-chip">
@@ -2874,7 +3363,7 @@ function App() {
                     ]}
                   />
                   <label>{t.incDateLbl}</label>
-                  <input type="date" value={date} onChange={e => setDate(e.target.value)} />
+                  <GlassDatePicker value={date} onChange={setDate} lang={lang} />
                   <label>{t.incNoteLbl}</label>
                   <input
                     value={incNote}
@@ -3476,13 +3965,28 @@ function App() {
                   <label>{t.expCategory}</label>
                   <GlassSelect value={category} onChange={setCategory} options={categoryOptions} />
                   <label>{t.incDateLbl}</label>
-                  <input type="date" value={date} onChange={e => setDate(e.target.value)} />
+                  <GlassDatePicker value={date} onChange={setDate} lang={lang} />
                   <label>{t.incNoteLbl}</label>
                   <input
                     value={note}
                     onChange={e => setNote(e.target.value)}
                     placeholder="e.g. Lunch, PLUS toll, petrol"
                   />
+                  <label>{msg('Resit (Pilihan)', 'Receipt image (Optional)')}</label>
+                  <label className="receipt-upload-box" style={{ marginTop: 0 }}>
+                    <span>
+                      {receiptFile
+                        ? receiptFile.name
+                        : msg('Pilih gambar resit (JPG / PNG)...', 'Attach receipt photo (JPG / PNG)...')}
+                    </span>
+                    <Camera size={16} />
+                    <input
+                      type="file"
+                      accept="image/*"
+                      style={{ display: 'none' }}
+                      onChange={e => setReceiptFile(e.target.files?.[0] || null)}
+                    />
+                  </label>
                   <button className="primary" disabled={submitting}>
                     <Plus size={17} /> {submitting ? '...' : t.expSaveBtn}
                   </button>
@@ -3538,6 +4042,16 @@ function App() {
                           </small>
                         </div>
                         <strong>{money(x.amount)}</strong>
+                        {x.receipt_path && (
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            onClick={() => viewReceiptImage(x.receipt_path)}
+                            title={msg('Lihat resit', 'View receipt')}
+                          >
+                            <Camera size={15} />
+                          </button>
+                        )}
                         <button className="icon-btn" onClick={() => beginEditTx(x)} title="Edit">
                           <Settings size={15} />
                         </button>
@@ -3557,11 +4071,26 @@ function App() {
               </div>
             </div>
 
+            {/* UNIFIED LIQUID GLASS FINANCIAL CALENDAR */}
             <div className="panel">
               <div className="section-head">
                 <div>
                   <h3>{t.expCalTitle}</h3>
                   <p className="muted">{t.expCalSub}</p>
+                  <div className="calendar-legend">
+                    <span className="legend-item">
+                      <i className="cal-dot spend" /> {msg('Belanja', 'Expense')}
+                    </span>
+                    <span className="legend-item">
+                      <i className="cal-dot income" /> {msg('Gaji / Pendapatan', 'Income')}
+                    </span>
+                    <span className="legend-item">
+                      <i className="cal-dot bill" /> {msg('Bil Tetap', 'Recurring Bill')}
+                    </span>
+                    <span className="legend-item">
+                      <i className="cal-dot debt" /> {msg('Hutang / Tabung', 'Debt / Goal')}
+                    </span>
+                  </div>
                 </div>
                 <b>{monthLabel}</b>
               </div>
@@ -3586,6 +4115,11 @@ function App() {
                     tng
                       .filter(x => x.entry_type === 'toll' && x.entry_date === key)
                       .reduce((sum, x) => sum + safeNum(x.amount), 0);
+                  const hasInc = incomes.some(inc => inc.received_date === key);
+                  const hasBill = activeRecurring.some(r => r.next_due_date === key);
+                  const hasDebtOrGoal =
+                    debts.some(d => d.due_date === key) || savingsGoals.some(g => g.targetDate === key);
+
                   return (
                     <button
                       type="button"
@@ -3597,12 +4131,58 @@ function App() {
                       }
                       onClick={() => setCalendarDate(calendarDate === key ? '' : key)}
                     >
-                      <span>{day}</span>
+                      <div className="calendar-day-top">
+                        <span>{day}</span>
+                        <div className="calendar-dots">
+                          {total > 0 && <i className="cal-dot spend" />}
+                          {hasInc && <i className="cal-dot income" />}
+                          {hasBill && <i className="cal-dot bill" />}
+                          {hasDebtOrGoal && <i className="cal-dot debt" />}
+                        </div>
+                      </div>
                       {total > 0 && <small>{money(total)}</small>}
                     </button>
                   );
                 })}
               </div>
+
+              {calendarDate && (
+                <div className="calendar-day-detail">
+                  <b>
+                    {formatDisplayDate(calendarDate, lang)} — {msg('Jadual & Aktiviti', 'Schedule & Activity')}
+                  </b>
+                  <div style={{ marginTop: 6, display: 'grid', gap: 4 }}>
+                    {incomes
+                      .filter(inc => inc.received_date === calendarDate)
+                      .map(inc => (
+                        <span key={inc.id} className="green">
+                          • {msg('Pendapatan:', 'Income:')} {inc.source_name} (+{money(inc.amount)})
+                        </span>
+                      ))}
+                    {activeRecurring
+                      .filter(r => r.next_due_date === calendarDate)
+                      .map(r => (
+                        <span key={r.id} style={{ color: 'var(--amber)' }}>
+                          • {msg('Bil Tetap:', 'Recurring Bill:')} {r.title} ({money(r.amount)})
+                        </span>
+                      ))}
+                    {debts
+                      .filter(d => d.due_date === calendarDate)
+                      .map(d => (
+                        <span key={d.id} className="red">
+                          • {msg('Tarikh Hutang:', 'Debt Due:')} {d.title} ({d.party_name})
+                        </span>
+                      ))}
+                    {savingsGoals
+                      .filter(g => g.targetDate === calendarDate)
+                      .map(g => (
+                        <span key={g.id} className="green">
+                          • {msg('Sasaran Tabung:', 'Goal Target:')} {g.name} ({money(g.target)})
+                        </span>
+                      ))}
+                  </div>
+                </div>
+              )}
             </div>
           </section>
         )}
@@ -3640,12 +4220,7 @@ function App() {
                   <label>{t.recFreqLbl}</label>
                   <GlassSelect value={recFreq} onChange={setRecFreq} options={freqOptions} />
                   <label>{t.recNextDueLbl}</label>
-                  <input
-                    type="date"
-                    required
-                    value={recDueDate}
-                    onChange={e => setRecDueDate(e.target.value)}
-                  />
+                  <GlassDatePicker value={recDueDate} onChange={setRecDueDate} lang={lang} />
                   <label>{t.recCatLbl}</label>
                   <GlassSelect value={recCategory} onChange={setRecCategory} options={categoryOptions} />
                   <label>{t.recPayFromLbl}</label>
@@ -3721,6 +4296,149 @@ function App() {
           </section>
         )}
 
+        {tab === 'debts' && (
+          <section className="budget-page">
+            <div className="stat-grid three-col">
+              <Stat label={t.debtPayableTotal} value={money(totalPayableLeft)} icon={HandCoins} />
+              <Stat label={t.debtReceivableTotal} value={money(totalReceivableLeft)} icon={ArrowDownCircle} />
+              <Stat label={t.debtActiveCount} value={`${activeDebtsCount}`} icon={CalendarClock} />
+            </div>
+
+            <div className="content-grid">
+              <div className="panel">
+                <h3>{t.debtAddTitle}</h3>
+                <p className="muted">{t.debtAddSub}</p>
+                <form className="form" onSubmit={addDebtRecord}>
+                  <label>{t.debtTypeLbl}</label>
+                  <GlassSelect
+                    value={debtType}
+                    onChange={setDebtType}
+                    options={[
+                      { value: 'payable', label: t.debtTypePay },
+                      { value: 'receivable', label: t.debtTypeRec },
+                    ]}
+                  />
+                  <label>{t.debtPartyLbl}</label>
+                  <input
+                    required
+                    value={debtParty}
+                    onChange={e => setDebtParty(e.target.value)}
+                    placeholder="e.g. PTPTN, Maybank Loan, Ali"
+                  />
+                  <label>{t.debtTitleLbl}</label>
+                  <input
+                    required
+                    value={debtTitle}
+                    onChange={e => setDebtTitle(e.target.value)}
+                    placeholder="e.g. Pinjaman Pendidikan / Pinjam Tunai"
+                  />
+                  <label>{t.debtPrincipalLbl}</label>
+                  <input
+                    type="number"
+                    min="0.01"
+                    step="0.01"
+                    required
+                    value={debtPrincipal}
+                    onChange={e => setDebtPrincipal(e.target.value)}
+                    placeholder="0.00"
+                  />
+                  <label>{t.debtStartLbl}</label>
+                  <GlassDatePicker value={debtStartDate} onChange={setDebtStartDate} lang={lang} />
+                  <label>{t.debtDueLbl}</label>
+                  <GlassDatePicker value={debtDueDate} onChange={setDebtDueDate} lang={lang} allowClear />
+                  <button className="primary" disabled={submitting}>
+                    <Plus size={17} /> {submitting ? '...' : t.debtSaveBtn}
+                  </button>
+                </form>
+              </div>
+
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+                <div className="panel">
+                  <h3>{t.debtListPayTitle}</h3>
+                  {payableDebts.length ? (
+                    payableDebts.map(d => {
+                      const left = Math.max(0, safeNum(d.principal) - safeNum(d.repaid));
+                      const pct = safeNum(d.principal) > 0 ? Math.min(100, Math.round((safeNum(d.repaid) / safeNum(d.principal)) * 100)) : 0;
+                      return (
+                        <div className="recent" key={d.id}>
+                          <div>
+                            <div className="income-row-title">
+                              <b>{d.title}</b>
+                              <span className={`badge ${left <= 0.001 ? 'received' : 'due'}`}>
+                                {left <= 0.001 ? 'SETTLED' : `${pct}% PAID`}
+                              </span>
+                            </div>
+                            <small>
+                              {d.party_name} · {msg('Asal:', 'Principal:')} {money(d.principal)}
+                              {d.due_date ? ` · Due: ${d.due_date}` : ''}
+                            </small>
+                          </div>
+                          <strong className="red">{money(left)}</strong>
+                          {left > 0.001 && (
+                            <button
+                              type="button"
+                              className="secondary-btn small-btn"
+                              onClick={() => openDebtPaymentModal(d)}
+                            >
+                              {t.debtPayBtn}
+                            </button>
+                          )}
+                          <button className="icon-btn" onClick={() => removeDebtRecord(d.id)} title="Delete">
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <p className="muted empty">{t.debtEmpty}</p>
+                  )}
+                </div>
+
+                <div className="panel">
+                  <h3>{t.debtListRecTitle}</h3>
+                  {receivableDebts.length ? (
+                    receivableDebts.map(d => {
+                      const left = Math.max(0, safeNum(d.principal) - safeNum(d.repaid));
+                      const pct = safeNum(d.principal) > 0 ? Math.min(100, Math.round((safeNum(d.repaid) / safeNum(d.principal)) * 100)) : 0;
+                      return (
+                        <div className="recent" key={d.id}>
+                          <div>
+                            <div className="income-row-title">
+                              <b>{d.title}</b>
+                              <span className={`badge ${left <= 0.001 ? 'received' : 'upcoming'}`}>
+                                {left <= 0.001 ? 'SETTLED' : `${pct}% PAID`}
+                              </span>
+                            </div>
+                            <small>
+                              {d.party_name} · {msg('Asal:', 'Principal:')} {money(d.principal)}
+                              {d.due_date ? ` · Due: ${d.due_date}` : ''}
+                            </small>
+                          </div>
+                          <strong className="green">{money(left)}</strong>
+                          {left > 0.001 && (
+                            <button
+                              type="button"
+                              className="secondary-btn small-btn"
+                              onClick={() => openDebtPaymentModal(d)}
+                            >
+                              {t.debtSettleBtn}
+                            </button>
+                          )}
+                          <button className="icon-btn" onClick={() => removeDebtRecord(d.id)} title="Delete">
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <p className="muted empty">{t.debtEmpty}</p>
+                  )}
+                </div>
+              </div>
+            </div>
+          </section>
+        )}
+
         {tab === 'savings' && (
           <section className="budget-page">
             <div className="stat-grid three-col">
@@ -3778,13 +4496,7 @@ function App() {
                   value={goalInitial}
                   onChange={e => setGoalInitial(e.target.value)}
                 />
-                <input
-                  type="date"
-                  required
-                  title="Target date"
-                  value={goalDate}
-                  onChange={e => setGoalDate(e.target.value)}
-                />
+                <GlassDatePicker value={goalDate} onChange={setGoalDate} lang={lang} />
                 <button type="submit" className="primary small-btn" disabled={submitting}>
                   <Plus size={15} /> {t.goalCreateBtn}
                 </button>
@@ -3921,7 +4633,7 @@ function App() {
                     required
                   />
                   <label>{t.incDateLbl}</label>
-                  <input type="date" value={date} onChange={e => setDate(e.target.value)} />
+                  <GlassDatePicker value={date} onChange={setDate} lang={lang} />
                   <label>{t.incNoteLbl}</label>
                   <input
                     value={note}
@@ -4106,7 +4818,7 @@ function App() {
                   onChange={e => setTransferAmount(e.target.value)}
                 />
                 <label>{t.incDateLbl}</label>
-                <input type="date" value={date} onChange={e => setDate(e.target.value)} />
+                <GlassDatePicker value={date} onChange={setDate} lang={lang} />
                 <label>{t.incNoteLbl}</label>
                 <input
                   value={transferNote}
@@ -4205,6 +4917,39 @@ function App() {
               <Stat label={t.repNeedsLeft} value={money(remaining)} icon={Wallet} />
             </div>
 
+            {/* FINANCIAL FORECAST CARD */}
+            <div className="panel">
+              <div className="section-head">
+                <div>
+                  <h3>{t.forecastTitle}</h3>
+                  <p className="muted">{t.forecastSub}</p>
+                </div>
+                <span className={`badge ${forecastMonthEndBalance < 0 ? 'overdue' : 'received'}`}>
+                  {forecastMonthEndBalance < 0
+                    ? msg('AMARAN BAKI NEGATIF', 'LOW BALANCE WARNING')
+                    : msg('ALIRAN SIHAT', 'HEALTHY FLOW')}
+                </span>
+              </div>
+              <div className="forecast-grid">
+                <div className="forecast-item">
+                  <small>{msg('Baki Akaun Semasa', 'Current Balance')}</small>
+                  <b>{money(totalAccountBalance)}</b>
+                </div>
+                <div className="forecast-item">
+                  <small>{msg('+ Pendapatan Dijangka', '+ Expected Income')}</small>
+                  <b className="green">+{money(totalExpectedIncome)}</b>
+                </div>
+                <div className="forecast-item">
+                  <small>{msg('− Bil & Hutang Belum Bayar', '− Unpaid Bills & Debts')}</small>
+                  <b className="red">−{money(unpaidUpcomingRecurringMonth + duePayableDebtsMonth)}</b>
+                </div>
+                <div className="forecast-item">
+                  <small>{msg('Anggaran Baki Hujung Bulan', 'Est. Month-End Balance')}</small>
+                  <b className={forecastMonthEndBalance < 0 ? 'red' : ''}>{money(forecastMonthEndBalance)}</b>
+                </div>
+              </div>
+            </div>
+
             <div className="panel report">
               <div className="section-head">
                 <div>
@@ -4217,9 +4962,17 @@ function App() {
                     {msg('pendapatan diterima', 'income received')}.
                   </p>
                 </div>
-                <button type="button" className="secondary-btn" onClick={exportMonthlyCSV}>
-                  <Download size={15} /> Export CSV
-                </button>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button type="button" className="secondary-btn small-btn" onClick={() => exportMonthlyFile('csv')}>
+                    <Download size={14} /> CSV
+                  </button>
+                  <button type="button" className="secondary-btn small-btn" onClick={() => exportMonthlyFile('xls')}>
+                    <FileSpreadsheet size={14} /> Excel
+                  </button>
+                  <button type="button" className="secondary-btn small-btn" onClick={() => exportMonthlyFile('pdf')}>
+                    <FileText size={14} /> PDF
+                  </button>
+                </div>
               </div>
 
               <div className="chart">

@@ -10,7 +10,7 @@
     radial-gradient(circle at 20% 85%, rgba(168, 85, 247, 0.2) 0%, transparent 42%),
     linear-gradient(145deg, #040711 0%, #0b132b 52%, #060b19 100%);
   --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.035) 100%);
-  --glass-bg-strong: linear-gradient(145deg, rgba(22, 31, 58, 0.88) 0%, rgba(12, 18, 36, 0.94) 100%);
+  --glass-bg-strong: linear-gradient(145deg, rgba(22, 31, 58, 0.9) 0%, rgba(12, 18, 36, 0.95) 100%);
   --glass-bg-subtle: rgba(255, 255, 255, 0.055);
   --glass-border: rgba(255, 255, 255, 0.16);
   --glass-border-highlight: rgba(255, 255, 255, 0.34);
@@ -31,6 +31,7 @@
   --track-bg: rgba(255, 255, 255, 0.1);
   --green: #34d399;
   --red: #fb7185;
+  --amber: #fbbf24;
 }
 
 [data-theme='light'] {
@@ -42,7 +43,7 @@
     radial-gradient(circle at 50% 88%, rgba(56, 189, 248, 0.24) 0%, transparent 48%),
     linear-gradient(135deg, #e4eeff 0%, #f4f8ff 50%, #e4f5f0 100%);
   --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.42) 100%);
-  --glass-bg-strong: linear-gradient(145deg, rgba(255, 255, 255, 0.94) 0%, rgba(246, 249, 255, 0.88) 100%);
+  --glass-bg-strong: linear-gradient(145deg, rgba(255, 255, 255, 0.95) 0%, rgba(246, 249, 255, 0.9) 100%);
   --glass-bg-subtle: rgba(255, 255, 255, 0.52);
   --glass-border: rgba(255, 255, 255, 0.92);
   --glass-border-highlight: rgba(99, 102, 241, 0.34);
@@ -63,6 +64,7 @@
   --track-bg: rgba(15, 23, 42, 0.08);
   --green: #059669;
   --red: #e11d48;
+  --amber: #d97706;
 }
 
 * {
@@ -107,7 +109,7 @@ button {
 }
 
 /* UNIFIED LIQUID GLASS INPUTS */
-input:not([type='checkbox']) {
+input:not([type='checkbox']):not([type='file']) {
   width: 100%;
   background: var(--input-bg);
   backdrop-filter: blur(14px);
@@ -122,7 +124,7 @@ input:not([type='checkbox']) {
   transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
 }
 
-input:not([type='checkbox']):focus {
+input:not([type='checkbox']):not([type='file']):focus {
   border-color: var(--accent);
   box-shadow: 0 0 0 3px var(--accent-soft);
 }
@@ -172,7 +174,7 @@ input:not([type='checkbox']):focus {
   min-width: 190px;
   max-height: 240px;
   overflow-y: auto;
-  z-index: 180;
+  z-index: 260;
   background: var(--glass-bg-strong);
   backdrop-filter: blur(32px) saturate(200%);
   -webkit-backdrop-filter: blur(32px) saturate(200%);
@@ -211,6 +213,128 @@ input:not([type='checkbox']):focus {
   color: #ffffff;
 }
 
+/* --- CUSTOM LIQUID GLASS DATE PICKER POPOVER --- */
+.glass-date-wrap {
+  position: relative;
+  width: 100%;
+}
+
+.glass-date-trigger {
+  width: 100%;
+  background: var(--input-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--input-border);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.06);
+  color: var(--text-main);
+  border-radius: 14px;
+  padding: 11px 14px;
+  font-size: 13.5px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.glass-date-trigger:hover,
+.glass-date-wrap.open .glass-date-trigger {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.glass-date-popover {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: 288px;
+  z-index: 270;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(34px) saturate(210%);
+  -webkit-backdrop-filter: blur(34px) saturate(210%);
+  border: 1px solid var(--glass-border-highlight);
+  box-shadow: 0 26px 54px -12px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.38);
+  border-radius: 22px;
+  padding: 14px;
+  animation: popUp 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.glass-date-popover.open-up {
+  top: auto;
+  bottom: calc(100% + 8px);
+}
+
+.glass-date-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--glass-border);
+}
+
+.glass-date-head b {
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.glass-date-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+
+.glass-date-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+
+.glass-date-cell {
+  height: 32px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  display: grid;
+  place-items: center;
+  background: var(--glass-bg-subtle);
+  border: 1px solid transparent;
+  transition: all 0.14s;
+}
+
+.glass-date-cell:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+.glass-date-cell.today {
+  border-color: var(--accent);
+  color: var(--accent);
+  font-weight: 800;
+}
+
+.glass-date-cell.selected {
+  background: linear-gradient(135deg, var(--accent), #6366f1);
+  color: #ffffff;
+  font-weight: 800;
+  box-shadow: 0 6px 14px -4px rgba(99, 102, 241, 0.55);
+}
+
+.glass-date-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid var(--glass-border);
+}
+
 /* --- CUSTOM LIQUID GLASS MONTH PICKER POPOVER --- */
 .month-picker-wrap {
   position: relative;
@@ -242,7 +366,7 @@ input:not([type='checkbox']):focus {
   top: calc(100% + 10px);
   left: 0;
   width: 268px;
-  z-index: 180;
+  z-index: 260;
   background: var(--glass-bg-strong);
   backdrop-filter: blur(32px) saturate(200%);
   -webkit-backdrop-filter: blur(32px) saturate(200%);
@@ -438,14 +562,14 @@ button:disabled {
 /* --- FULL-WIDTH MAIN APP SHELL --- */
 .app {
   display: grid;
-  grid-template-columns: 250px 1fr;
+  grid-template-columns: 256px 1fr;
   min-height: 100vh;
   width: 100%;
   padding: 18px 24px;
   gap: 22px;
 }
 
-/* --- LIQUID GLASS SIDEBAR --- */
+/* --- GROUPED LIQUID GLASS SIDEBAR --- */
 .sidebar {
   background: var(--glass-bg);
   backdrop-filter: var(--glass-blur);
@@ -453,7 +577,7 @@ button:disabled {
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
   border-radius: 28px;
-  padding: 22px 16px;
+  padding: 20px 14px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -466,7 +590,7 @@ button:disabled {
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 4px 8px 20px;
+  padding: 4px 8px 16px;
   border-bottom: 1px solid var(--glass-border);
 }
 
@@ -486,18 +610,32 @@ button:disabled {
 .sidebar nav {
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  margin: 18px 0 auto;
+  gap: 3px;
+  margin: 12px 0 auto;
   overflow-y: auto;
+  scrollbar-width: none;
+}
+
+.sidebar nav::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-group-label {
+  font-size: 9.5px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+  color: var(--text-muted);
+  padding: 10px 12px 4px;
+  opacity: 0.8;
 }
 
 .sidebar nav button {
   display: flex;
   align-items: center;
-  gap: 11px;
-  padding: 11px 14px;
-  border-radius: 15px;
-  font-size: 13.5px;
+  gap: 10px;
+  padding: 9px 13px;
+  border-radius: 14px;
+  font-size: 13px;
   font-weight: 600;
   color: var(--text-muted);
   text-align: left;
@@ -517,9 +655,9 @@ button:disabled {
 
 .side-bottom {
   border-top: 1px solid var(--glass-border);
-  padding-top: 14px;
+  padding-top: 12px;
   display: grid;
-  gap: 10px;
+  gap: 8px;
 }
 
 .month-chip {
@@ -531,7 +669,7 @@ button:disabled {
   color: var(--text-muted);
   background: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border);
-  padding: 9px 12px;
+  padding: 8px 12px;
   border-radius: 14px;
 }
 
@@ -542,7 +680,7 @@ button:disabled {
   font-size: 13px;
   font-weight: 600;
   color: var(--red);
-  padding: 9px 12px;
+  padding: 8px 12px;
   border-radius: 14px;
   transition: background 0.15s;
 }
@@ -678,7 +816,7 @@ header h1 {
   position: fixed;
   bottom: 24px;
   right: 24px;
-  z-index: 250;
+  z-index: 300;
   max-width: 390px;
   width: calc(100% - 48px);
   animation: slideToast 0.32s cubic-bezier(0.16, 1, 0.3, 1);
@@ -728,19 +866,20 @@ header h1 {
 .modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 200;
+  z-index: 220;
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(4, 8, 20, 0.56);
+  background: rgba(4, 8, 20, 0.58);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   animation: fadeIn 0.22s ease;
+  overflow-y: auto;
 }
 
 .glass-modal {
   width: 100%;
-  max-width: 450px;
+  max-width: 460px;
   background: var(--glass-bg-strong);
   backdrop-filter: blur(32px) saturate(200%);
   -webkit-backdrop-filter: blur(32px) saturate(200%);
@@ -1085,6 +1224,28 @@ header h1 {
   width: 100%;
 }
 
+/* --- RECEIPT UPLOAD PILL --- */
+.receipt-upload-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background: var(--input-bg);
+  border: 1px dashed var(--glass-border-highlight);
+  border-radius: 14px;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.receipt-upload-box:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text-main);
+}
+
 /* --- BUDGET SETTINGS --- */
 .budget-input-grid.two-col {
   display: grid;
@@ -1231,7 +1392,7 @@ header h1 {
   width: 100%;
 }
 
-/* --- TRANSACTIONS & CALENDAR --- */
+/* --- TRANSACTIONS & UNIFIED LIQUID GLASS CALENDAR --- */
 .transaction-filters {
   display: grid;
   grid-template-columns: 1.4fr 1fr;
@@ -1239,36 +1400,83 @@ header h1 {
   margin: 12px 0;
 }
 
+.calendar-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.cal-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  display: inline-block;
+}
+
+.cal-dot.spend { background: var(--accent); }
+.cal-dot.income { background: var(--green); }
+.cal-dot.bill { background: var(--amber); }
+.cal-dot.debt { background: var(--red); }
+
 .calendar-grid {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: 6px;
+  gap: 8px;
   margin-top: 14px;
 }
 
 .calendar-weekday {
   text-align: center;
   font-size: 11px;
+  font-weight: 700;
   color: var(--text-muted);
   padding-bottom: 6px;
 }
 
 .calendar-day {
-  min-height: 54px;
-  border-radius: 14px;
+  min-height: 68px;
+  border-radius: 16px;
   background: var(--glass-bg-subtle);
+  backdrop-filter: blur(12px);
   border: 1px solid var(--glass-border);
-  padding: 6px;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  padding: 8px;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   justify-content: space-between;
-  transition: all 0.15s;
+  transition: all 0.16s ease;
+}
+
+.calendar-day:hover {
+  border-color: var(--accent);
+  transform: translateY(-1px);
+}
+
+.calendar-day-top {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
 }
 
 .calendar-day span {
-  font-size: 12px;
+  font-size: 12.5px;
   font-weight: 700;
+}
+
+.calendar-dots {
+  display: flex;
+  gap: 3px;
 }
 
 .calendar-day small {
@@ -1282,13 +1490,23 @@ header h1 {
 }
 
 .calendar-day.selected {
-  background: var(--accent);
+  background: linear-gradient(135deg, var(--accent), #6366f1);
   color: #ffffff;
   border-color: var(--accent);
+  box-shadow: 0 8px 20px -4px rgba(99, 102, 241, 0.5);
 }
 
 .calendar-day.selected small {
   color: #ffffff;
+}
+
+.calendar-day-detail {
+  margin-top: 14px;
+  padding: 14px 16px;
+  border-radius: 18px;
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-border-highlight);
+  font-size: 12.5px;
 }
 
 /* --- ACCOUNT CARDS & QUICK ADD --- */
@@ -1417,6 +1635,33 @@ header h1 {
   font-size: 12.5px;
 }
 
+/* --- FORECAST SUMMARY --- */
+.forecast-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  margin: 14px 0;
+}
+
+.forecast-item {
+  background: var(--glass-bg-subtle);
+  border: 1px solid var(--glass-border);
+  border-radius: 16px;
+  padding: 12px 14px;
+}
+
+.forecast-item small {
+  display: block;
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 4px;
+}
+
+.forecast-item b {
+  font-size: 15px;
+  font-weight: 800;
+}
+
 /* --- CHARTS & FOOTER --- */
 .chart {
   margin: 16px 0 22px;
@@ -1441,6 +1686,9 @@ footer {
 /* --- RESPONSIVE DESIGN (TABLET & PHONE) --- */
 @media (max-width: 1100px) {
   .stat-grid.overview-stats {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .forecast-grid {
     grid-template-columns: repeat(2, 1fr);
   }
 }
@@ -1471,7 +1719,8 @@ footer {
   }
 
   .brand,
-  .side-bottom {
+  .side-bottom,
+  .nav-group-label {
     display: none;
   }
 
@@ -1512,7 +1761,8 @@ footer {
   .add-account-grid,
   .tabung-form-grid,
   .transaction-filters,
-  .category-edit-row {
+  .category-edit-row,
+  .forecast-grid {
     grid-template-columns: 1fr;
   }
 }
