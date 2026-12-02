@@ -81,7 +81,7 @@ const TEXT = {
     logoutBtn: 'Log keluar',
     lightMode: 'Mod Siang',
     nightMode: 'Mod Malam',
-    welcomeTitle: name => `Hai, ${name}! 👋`,
+welcomeTitle: name => `Hi, ${name}!`,
     welcomeSub: 'Selamat kembali ke My Budget Tracker.',
     welcomeCta: 'Mula Urus Bajet',
     totalBudget: 'jumlah bajet',
@@ -240,7 +240,7 @@ const TEXT = {
     logoutBtn: 'Log out',
     lightMode: 'Light Mode',
     nightMode: 'Night Mode',
-    welcomeTitle: name => `Hi, ${name}! 👋`,
+welcomeTitle: name => `Hi, ${name}!`,
     welcomeSub: 'Welcome back to My Budget Tracker.',
     welcomeCta: 'Start Budgeting',
     totalBudget: 'total budget',
@@ -2230,56 +2230,77 @@ if (!session)
       )}
 
       {/* WELCOME MODAL (ONLY ON ACTUAL LOGIN) */}
-      {showWelcome && (
-        <div className="modal-overlay" onClick={() => setShowWelcome(false)}>
-          <div className="glass-modal welcome-modal" onClick={e => e.stopPropagation()}>
-            <div className="welcome-badge">
-              <Sparkles size={26} />
-            </div>
-            <p className="eyebrow">{t.eyebrow}</p>
-            <h2>{t.welcomeTitle(displayName)}</h2>
-            <p className="muted">{t.welcomeSub}</p>
-            <div className="welcome-summary">
-              {lang === 'bm' ? (
-                <>
-                  <p>
-                    • Baki bajet keperluan bulan ini: <b>{money(remaining)}</b>
-                  </p>
-                  <p>
-                    • Jumlah baki semua akaun: <b>{money(totalAccountBalance)}</b>
-                  </p>
-                  {dueOrOverdueRecurring.length > 0 ? (
-                    <p className="red">
-                      • Perhatian: Anda ada <b>{dueOrOverdueRecurring.length} bil berulang</b> yang perlu dibayar!
+      {showWelcome && (() => {
+        const nearOrDoneGoals = savingsGoals.filter(g => {
+          const tgt = safeNum(g.target);
+          return tgt > 0 && safeNum(g.saved) / tgt >= 0.8;
+        });
+
+        return (
+          <div className="modal-overlay" onClick={() => setShowWelcome(false)}>
+            <div className="glass-modal welcome-modal" onClick={e => e.stopPropagation()}>
+              <h2>{t.welcomeTitle(displayName)}</h2>
+              <p className="muted">{t.welcomeSub}</p>
+              <div className="welcome-summary">
+                {lang === 'bm' ? (
+                  <>
+                    <p>
+                      • Baki bajet keperluan bulan ini: <b>{money(remaining)}</b>
                     </p>
-                  ) : (
-                    <p className="green">• Semua bil berulang berada dalam keadaan terkawal.</p>
-                  )}
-                </>
-              ) : (
-                <>
-                  <p>
-                    • Remaining needs budget this month: <b>{money(remaining)}</b>
-                  </p>
-                  <p>
-                    • Total balance across all accounts: <b>{money(totalAccountBalance)}</b>
-                  </p>
-                  {dueOrOverdueRecurring.length > 0 ? (
-                    <p className="red">
-                      • Heads up: You have <b>{dueOrOverdueRecurring.length} recurring bill(s)</b> due or overdue!
+                    <p>
+                      • Jumlah baki semua akaun: <b>{money(totalAccountBalance)}</b>
                     </p>
-                  ) : (
-                    <p className="green">• All recurring bills are up to date.</p>
-                  )}
-                </>
-              )}
+                    {nearOrDoneGoals.map(g => {
+                      const pct = Math.min(100, Math.round((safeNum(g.saved) / safeNum(g.target)) * 100));
+                      return (
+                        <p key={g.id} className="green">
+                          • Tabung <b>{g.name}</b>: <b>{pct}%</b>{' '}
+                          {pct >= 100 ? '(Target tercapai!)' : `(Hampir capai — baki ${money(Math.max(0, safeNum(g.target) - safeNum(g.saved)))})`}
+                        </p>
+                      );
+                    })}
+                    {dueOrOverdueRecurring.length > 0 ? (
+                      <p className="red">
+                        • Perhatian: Anda ada <b>{dueOrOverdueRecurring.length} bil berulang</b> yang perlu dibayar!
+                      </p>
+                    ) : (
+                      <p className="green">• Semua bil berulang berada dalam keadaan terkawal.</p>
+                    )}
+                  </>
+                ) : (
+                  <>
+                    <p>
+                      • Remaining needs budget this month: <b>{money(remaining)}</b>
+                    </p>
+                    <p>
+                      • Total balance across all accounts: <b>{money(totalAccountBalance)}</b>
+                    </p>
+                    {nearOrDoneGoals.map(g => {
+                      const pct = Math.min(100, Math.round((safeNum(g.saved) / safeNum(g.target)) * 100));
+                      return (
+                        <p key={g.id} className="green">
+                          • Goal <b>{g.name}</b>: <b>{pct}%</b>{' '}
+                          {pct >= 100 ? '(Goal achieved!)' : `(Almost there — ${money(Math.max(0, safeNum(g.target) - safeNum(g.saved)))} left)`}
+                        </p>
+                      );
+                    })}
+                    {dueOrOverdueRecurring.length > 0 ? (
+                      <p className="red">
+                        • Heads up: You have <b>{dueOrOverdueRecurring.length} recurring bill(s)</b> due or overdue!
+                      </p>
+                    ) : (
+                      <p className="green">• All recurring bills are up to date.</p>
+                    )}
+                  </>
+                )}
+              </div>
+              <button type="button" className="primary" style={{ width: '100%' }} onClick={() => setShowWelcome(false)}>
+                {t.welcomeCta}
+              </button>
             </div>
-            <button type="button" className="primary" style={{ width: '100%' }} onClick={() => setShowWelcome(false)}>
-              {t.welcomeCta}
-            </button>
           </div>
-        </div>
-      )}
+        );
+      })()}
 
       {/* MODAL POPUP: EDIT TRANSACTION */}
       {editingTx && (
