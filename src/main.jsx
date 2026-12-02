@@ -13,6 +13,7 @@ import {
   Download,
   Landmark,
   LogOut,
+  Moon,
   PiggyBank,
   Plus,
   Receipt,
@@ -21,6 +22,7 @@ import {
   Settings,
   ShieldAlert,
   Sparkles,
+  Sun,
   TrainFront,
   Trash2,
   TrendingUp,
@@ -129,6 +131,15 @@ const QUICK_PRESETS = [
 const TNG_LOW_THRESHOLD = 20;
 
 function App() {
+  const [theme, setTheme] = useState(() => localStorage.getItem('mbt_theme') || 'night');
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    localStorage.setItem('mbt_theme', theme);
+  }, [theme]);
+
+  const toggleTheme = () => setTheme(t => (t === 'night' ? 'light' : 'night'));
+
   const [session, setSession] = useState(null);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -169,14 +180,12 @@ function App() {
   const [editingTx, setEditingTx] = useState(null);
   const [editTxForm, setEditTxForm] = useState({ amount: '', category: '', note: '', spent_on: '' });
 
-  // Income Management state
   const [incSource, setIncSource] = useState('');
   const [incAmount, setIncAmount] = useState('');
   const [incAccount, setIncAccount] = useState('');
   const [incStatus, setIncStatus] = useState('received');
   const [incNote, setIncNote] = useState('');
 
-  // Recurring Transactions state
   const [recTitle, setRecTitle] = useState('');
   const [recAmount, setRecAmount] = useState('');
   const [recFreq, setRecFreq] = useState('monthly');
@@ -1309,7 +1318,6 @@ function App() {
     loadAccounts();
   }
 
-  // --- EXPORT CSV BACKUP ---
   function exportMonthlyCSV() {
     const escapeCsv = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
     const rows = [
@@ -1404,6 +1412,10 @@ function App() {
   const spentDiff = spent - prevStats.spent;
   const spentDiffPct = prevStats.spent > 0 ? Math.round((spentDiff / prevStats.spent) * 100) : null;
 
+  const chartGridColor = theme === 'light' ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.08)';
+  const chartAxisColor = theme === 'light' ? '#475569' : '#94a3b8';
+  const chartFillColor = theme === 'light' ? '#4f46e5' : '#7c8cff';
+
   const monthLabel = new Date(
     Number(month.slice(0, 4)),
     Number(month.slice(5, 7)) - 1,
@@ -1419,8 +1431,14 @@ function App() {
     return (
       <div className="auth-wrap">
         <div className="auth-card">
-          <div className="logo">
-            <Wallet size={23} />
+          <div className="auth-top-row">
+            <div className="logo">
+              <Wallet size={23} />
+            </div>
+            <button type="button" className="theme-toggle" onClick={toggleTheme}>
+              {theme === 'night' ? <Sun size={15} /> : <Moon size={15} />}
+              {theme === 'night' ? 'Light' : 'Night'}
+            </button>
           </div>
           <p className="eyebrow">PERSONAL FINANCE</p>
           <h1>
@@ -1468,13 +1486,13 @@ function App() {
           {[
             ['overview', 'Overview', Wallet],
             ['income', 'Income', ArrowDownCircle],
-            ['budget', 'Budget settings', Settings],
-            ['expenses', 'Daily expenses', Receipt],
-            ['recurring', 'Recurring bills', Repeat],
-            ['tng', 'TNG tracker', TrainFront],
+            ['budget', 'Budget', Settings],
+            ['expenses', 'Expenses', Receipt],
+            ['recurring', 'Recurring', Repeat],
+            ['tng', 'TNG', TrainFront],
             ['savings', 'Savings', PiggyBank],
-            ['accounts', 'Accounts & transfers', Landmark],
-            ['report', 'Monthly report', TrendingUp],
+            ['accounts', 'Accounts', Landmark],
+            ['report', 'Report', TrendingUp],
           ].map(([id, label, Icon]) => (
             <button key={id} className={tab === id ? 'active' : ''} onClick={() => setTab(id)}>
               <Icon size={18} />
@@ -1528,6 +1546,10 @@ function App() {
             </div>
           </div>
           <div className="header-actions">
+            <button type="button" className="theme-toggle" onClick={toggleTheme} title="Tukar tema Light / Night">
+              {theme === 'night' ? <Sun size={15} /> : <Moon size={15} />}
+              {theme === 'night' ? 'Light Mode' : 'Night Mode'}
+            </button>
             <div className="user-pill">{session.user.email}</div>
             <button className="mobile-logout" onClick={() => supabase.auth.signOut()} title="Log out">
               <LogOut size={15} /> Log out
@@ -2935,11 +2957,11 @@ function App() {
               <div className="chart">
                 <ResponsiveContainer width="100%" height="260">
                   <BarChart data={categoryRows}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#263044" />
-                    <XAxis dataKey="name" stroke="#8792a8" />
-                    <YAxis stroke="#8792a8" />
+                    <CartesianGrid strokeDasharray="3 3" stroke={chartGridColor} />
+                    <XAxis dataKey="name" stroke={chartAxisColor} />
+                    <YAxis stroke={chartAxisColor} />
                     <Tooltip formatter={v => money(v)} />
-                    <Bar dataKey="used" fill="#8b9cff" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="used" fill={chartFillColor} radius={[8, 8, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -2947,11 +2969,16 @@ function App() {
               <div className="chart">
                 <ResponsiveContainer width="100%" height="220">
                   <AreaChart data={daily}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#263044" />
-                    <XAxis dataKey="day" stroke="#8792a8" />
-                    <YAxis stroke="#8792a8" />
+                    <CartesianGrid strokeDasharray="3 3" stroke={chartGridColor} />
+                    <XAxis dataKey="day" stroke={chartAxisColor} />
+                    <YAxis stroke={chartAxisColor} />
                     <Tooltip formatter={v => money(v)} />
-                    <Area dataKey="total" stroke="#8b9cff" fill="#8b9cff" fillOpacity={0.16} />
+                    <Area
+                      dataKey="total"
+                      stroke={chartFillColor}
+                      fill={chartFillColor}
+                      fillOpacity={0.2}
+                    />
                   </AreaChart>
                 </ResponsiveContainer>
               </div>
