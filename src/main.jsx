@@ -50,7 +50,7 @@ const supabaseUrl = import.meta.env.VITE_SUPABASE_URL;
 const supabaseAnonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 const supabase = supabaseUrl && supabaseAnonKey ? createClient(supabaseUrl, supabaseAnonKey) : null;
 
-const COPY = {
+const TEXT = {
   bm: {
     eyebrow: 'KEWANGAN PERIBADI ANDA',
     nav: {
@@ -91,6 +91,7 @@ const COPY = {
     needsAlloc: 'Peruntukan keperluan',
     sweepBtn: amt => `Bawa lebihan (${amt}) ke tabung simpanan`,
     savingsAchieved: 'Simpanan dicapai (20%)',
+    achievedBadge: 'TERCAPAI',
     wantsLeft: 'Baki kehendak (10%)',
     unallocatedNeeds: 'Keperluan belum diagih',
     totalAccounts: 'Jumlah semua akaun',
@@ -103,6 +104,111 @@ const COPY = {
     editAlloc: 'Ubah bajet',
     recentExpenses: 'Perbelanjaan terkini',
     noExpenses: 'Tiada perbelanjaan direkodkan lagi. Tambah transaksi pertama anda.',
+    // Income
+    incReceived: 'Diterima',
+    incExpected: 'Dijangka',
+    incProjected: 'Jumlah unjuran pendapatan',
+    incAddTitle: 'Tambah sumber pendapatan',
+    incAddSub: 'Rekod gaji, elaun atau pendapatan sampingan. Status "Diterima" terus mengkreditkan akaun penerima.',
+    incSourceLbl: 'Nama sumber',
+    incAmountLbl: 'Amaun (RM)',
+    incAccLbl: 'Kreditkan ke akaun',
+    incStatusLbl: 'Status',
+    incStatusRec: 'Diterima (Sudah masuk akaun)',
+    incStatusExp: 'Dijangka (Belum masuk)',
+    incDateLbl: 'Tarikh',
+    incNoteLbl: 'Nota',
+    incSaveBtn: 'Simpan pendapatan',
+    incListTitle: 'Rekod pendapatan',
+    incSetBudgetBtn: 'Jadikan bajet bulanan →',
+    incEmpty: 'Tiada rekod pendapatan untuk bulan ini.',
+    // Budget
+    budSplitTitle: 'Pendapatan & pembahagian automatik',
+    budSplitSub: 'Masukkan gaji bulan ini. Sistem terus kira 70% keperluan, 10% kehendak dan 20% simpanan.',
+    budIncomeLbl: 'Gaji / pendapatan bulan ini (RM)',
+    budWorkdaysLbl: 'Hari bekerja bulan ini',
+    budCatTitle: 'Keperluan · Subkategori',
+    budCatSub: 'Pilih mod kiraan bagi setiap kategori (Tetap Sebulan, Harian × Hari Bekerja, atau Harian × Semua Hari Bulan Ini).',
+    budModeFixed: 'Tetap sebulan (RM)',
+    budModeWork: d => `Sehari × Hari bekerja (${d}d)`,
+    budModeAll: d => `Sehari × Setiap hari (${d}d)`,
+    budAddCatBtn: 'Tambah kategori',
+    budUnalloc: 'Baki keperluan belum diagih',
+    budSaveBtn: 'Simpan peruntukan bulan ini',
+    // Expenses
+    expAddTitle: 'Tambah perbelanjaan harian',
+    expAddSub: 'Semua perbelanjaan termasuk tol TNG direkodkan di sini. Pilih akaun TNG pada "Bayar dari akaun" untuk bayaran tol/eWallet.',
+    expQuickTitle: 'Quick-Add (rekod pantas satu klik)',
+    expPaidFrom: 'Bayar dari akaun',
+    expCategory: 'Kategori',
+    expSaveBtn: 'Simpan perbelanjaan',
+    expListTitle: 'Transaksi',
+    expSearchPh: 'Cari kategori atau nota...',
+    expAllCats: 'Semua kategori',
+    expEmpty: 'Tiada transaksi sepadan dengan carian/filter.',
+    expCalTitle: 'Kalendar perbelanjaan',
+    expCalSub: 'Pilih tarikh untuk tapis transaksi hari tersebut.',
+    expEditTitle: 'Sunting transaksi',
+    expEditSub: 'Baki akaun akan dilaraskan bersama rekod transaksi.',
+    // Recurring
+    recActive: 'Komitmen aktif',
+    recDue: 'Perlu dibayar / Tertunggak',
+    recEst: 'Anggaran komitmen bulanan',
+    recAddTitle: 'Tambah bil berulang',
+    recAddSub: 'Bil aktif yang ditambah di sini akan terus dikira secara automatik ke dalam kategori berkaitan di Tetapan Bajet.',
+    recNameLbl: 'Nama bil / komitmen',
+    recFreqLbl: 'Kekerapan',
+    recNextDueLbl: 'Tarikh bayaran seterusnya',
+    recCatLbl: 'Kategori bajet',
+    recPayFromLbl: 'Bayar dari akaun',
+    recSaveBtn: 'Simpan komitmen',
+    recListTitle: 'Komitmen berjadual',
+    recListSub: 'Klik "Sudah Bayar" untuk rekod bayaran & anjak tarikh seterusnya.',
+    recMarkPaid: 'Sudah Bayar',
+    recEmpty: 'Tiada bil atau komitmen berulang didaftarkan lagi.',
+    // Savings & Goals
+    savTotalAcc: n => `Jumlah dalam ${n} akaun simpanan`,
+    savThisMonth: 'Simpanan bulan ini',
+    savTarget20: 'Sasaran bulanan (20%)',
+    goalTitle: 'Tabung Sasaran (Goal Tabung)',
+    goalSub: 'Cipta tabung khas seperti Kahwin, Bercuti, atau Kecemasan untuk lihat baki diperlukan dan cadangan simpanan bulanan.',
+    goalCreateBtn: 'Cipta Tabung',
+    goalCollected: 'Terkumpul',
+    goalTarget: 'Sasaran',
+    goalLeft: 'Baki lagi',
+    goalDone: 'Tahniah! Sasaran tabung ini telah tercapai.',
+    goalSuggest: (amt, m) => `Cadangan simpanan: ${amt} / bulan (${m} bulan lagi)`,
+    goalAddBtn: '+ Simpan',
+    goalEmpty: 'Belum ada Tabung Sasaran dicipta. Isi borang di atas untuk mulakan tabung matlamat pertama anda!',
+    savProgTitle: 'Kemajuan sasaran simpanan 20%',
+    savProgSub: 'Jumlah baki akaun simpanan (20%) dan simpanan bulan ini dikira secara automatik.',
+    savManTitle: 'Rekod simpanan manual',
+    savManSub: 'Rekod deposit atau pengeluaran terus pada akaun simpanan utama.',
+    savSaveBtn: 'Simpan rekod simpanan',
+    savHistTitle: 'Sejarah simpanan',
+    savEmpty: 'Tiada rekod simpanan untuk bulan ini.',
+    // Accounts
+    accAllTitle: 'Semua akaun & tabung',
+    accAllSub: 'Anda boleh tambah sehingga 10 bank, eWallet atau tabung simpanan. Tandakan akaun yang berperanan sebagai Simpanan (20%).',
+    accAddBtn: 'Tambah Akaun',
+    accEditTitle: 'Sunting akaun & tabung',
+    accEditSub: 'Kemas kini nama, baki semasa atau peranan Simpanan (20%).',
+    accTransferTitle: 'Pindahan antara akaun (termasuk Top-up TNG & Tabung)',
+    accTransferSub: 'Pindahan hanya mengubah baki antara akaun (tidak dikira sebagai belanja).',
+    accFrom: 'Dari akaun',
+    accTo: 'Ke akaun',
+    accConfirmTrf: 'Sahkan pindahan',
+    accTrfHist: 'Sejarah pindahan',
+    accActHist: 'Aktiviti akaun',
+    accActSub: 'Semua aktiviti akaun termasuk pendapatan, perbelanjaan, eWallet, Cash dan pindahan.',
+    // Report
+    repSpent: 'Dibelanjakan',
+    repVsPrev: 'Berbanding bulan lepas',
+    repNeedsLeft: 'Baki bajet keperluan',
+    repTitle: 'Laporan perbelanjaan',
+    repDailyTitle: 'Perbelanjaan harian',
+    saveChanges: 'Simpan perubahan',
+    cancel: 'Batal',
   },
   en: {
     eyebrow: 'YOUR FINANCE AT A GLANCE',
@@ -144,6 +250,7 @@ const COPY = {
     needsAlloc: 'Needs allocation',
     sweepBtn: amt => `Sweep surplus (${amt}) to savings tabung`,
     savingsAchieved: 'Savings achieved (20%)',
+    achievedBadge: 'ACHIEVED',
     wantsLeft: 'Wants left (10%)',
     unallocatedNeeds: 'Unallocated needs',
     totalAccounts: 'Total account balances',
@@ -156,6 +263,111 @@ const COPY = {
     editAlloc: 'Edit allocation',
     recentExpenses: 'Recent expenses',
     noExpenses: 'No expenses recorded yet. Add your first transaction.',
+    // Income
+    incReceived: 'Received',
+    incExpected: 'Expected',
+    incProjected: 'Total projected income',
+    incAddTitle: 'Add income source',
+    incAddSub: 'Record salary, allowance, or side income. "Received" immediately credits the selected account.',
+    incSourceLbl: 'Source name',
+    incAmountLbl: 'Amount (RM)',
+    incAccLbl: 'Credit to account',
+    incStatusLbl: 'Status',
+    incStatusRec: 'Received (Credited to account)',
+    incStatusExp: 'Expected (Pending)',
+    incDateLbl: 'Date',
+    incNoteLbl: 'Note',
+    incSaveBtn: 'Save income',
+    incListTitle: 'Income records',
+    incSetBudgetBtn: 'Set as monthly budget →',
+    incEmpty: 'No income records for this month.',
+    // Budget
+    budSplitTitle: 'Income & automatic split',
+    budSplitSub: 'Enter this month’s income. The system automatically splits 70% needs, 10% wants, and 20% savings.',
+    budIncomeLbl: 'Monthly income (RM)',
+    budWorkdaysLbl: 'Workdays this month',
+    budCatTitle: 'Needs · Subcategories',
+    budCatSub: 'Choose calculation mode per category (Fixed Monthly, Daily × Workdays, or Daily × All Days in Month).',
+    budModeFixed: 'Fixed monthly (RM)',
+    budModeWork: d => `Daily × Workdays (${d}d)`,
+    budModeAll: d => `Daily × All days (${d}d)`,
+    budAddCatBtn: 'Add category',
+    budUnalloc: 'Unallocated needs balance',
+    budSaveBtn: "Save this month's allocation",
+    // Expenses
+    expAddTitle: 'Add daily expense',
+    expAddSub: 'All expenses including TNG tolls are logged here. Select TNG account under "Paid from account" for toll/eWallet.',
+    expQuickTitle: 'Quick-Add (one-tap logging)',
+    expPaidFrom: 'Paid from account',
+    expCategory: 'Category',
+    expSaveBtn: 'Save expense',
+    expListTitle: 'Transactions',
+    expSearchPh: 'Search category or note...',
+    expAllCats: 'All categories',
+    expEmpty: 'No transactions match your search/filter.',
+    expCalTitle: 'Spending calendar',
+    expCalSub: 'Select a date to filter transactions for that day.',
+    expEditTitle: 'Edit transaction',
+    expEditSub: 'Your account balance will automatically adjust with this edit.',
+    // Recurring
+    recActive: 'Active commitments',
+    recDue: 'Due / Overdue now',
+    recEst: 'Est. monthly commitment',
+    recAddTitle: 'Add recurring bill',
+    recAddSub: 'Active bills added here automatically sync and lock the corresponding category in Budget Settings.',
+    recNameLbl: 'Bill / commitment name',
+    recFreqLbl: 'Frequency',
+    recNextDueLbl: 'Next due date',
+    recCatLbl: 'Budget category',
+    recPayFromLbl: 'Pay from account',
+    recSaveBtn: 'Save commitment',
+    recListTitle: 'Scheduled commitments',
+    recListSub: 'Click "Mark as Paid" to record payment and advance the next due date.',
+    recMarkPaid: 'Mark as Paid',
+    recEmpty: 'No recurring bills or commitments registered yet.',
+    // Savings & Goals
+    savTotalAcc: n => `Total in ${n} savings account(s)`,
+    savThisMonth: 'Saved this month',
+    savTarget20: 'Monthly target (20%)',
+    goalTitle: 'Goal Tabung (Target Savings)',
+    goalSub: 'Create dedicated goals like Wedding, Vacation, or Emergency Fund to track remaining balance and monthly target.',
+    goalCreateBtn: 'Create Tabung',
+    goalCollected: 'Saved',
+    goalTarget: 'Target',
+    goalLeft: 'Remaining',
+    goalDone: 'Congratulations! You have reached this goal.',
+    goalSuggest: (amt, m) => `Suggested saving: ${amt} / month (${m} month(s) left)`,
+    goalAddBtn: '+ Save',
+    goalEmpty: 'No Goal Tabung created yet. Fill the form above to start your first savings goal!',
+    savProgTitle: 'Monthly 20% savings target progress',
+    savProgSub: 'Your designated Savings (20%) account balance and monthly savings are automatically recognized.',
+    savManTitle: 'Manual savings entry',
+    savManSub: 'Record direct deposits or withdrawals on your primary savings account.',
+    savSaveBtn: 'Save savings entry',
+    savHistTitle: 'Savings history',
+    savEmpty: 'No savings records for this month.',
+    // Accounts
+    accAllTitle: 'All accounts & tabung',
+    accAllSub: 'Add up to 10 banks, eWallets, or savings tabung. Mark which accounts count toward Savings (20%).',
+    accAddBtn: 'Add Account',
+    accEditTitle: 'Edit account & tabung',
+    accEditSub: 'Update account name, current balance, or Savings (20%) role.',
+    accTransferTitle: 'Transfer between accounts (including TNG Top-up & Tabung)',
+    accTransferSub: 'Transfers only move balances between accounts and are never counted as expenses.',
+    accFrom: 'From account',
+    accTo: 'To account',
+    accConfirmTrf: 'Confirm transfer',
+    accTrfHist: 'Transfers history',
+    accActHist: 'Account activity',
+    accActSub: 'All account movements including income, expenses, eWallet, cash, and transfers.',
+    // Report
+    repSpent: 'Spent',
+    repVsPrev: 'Vs previous month',
+    repNeedsLeft: 'Needs budget left',
+    repTitle: 'Spending report',
+    repDailyTitle: 'Daily spending',
+    saveChanges: 'Save changes',
+    cancel: 'Cancel',
   },
 };
 
@@ -257,11 +469,13 @@ const QUICK_PRESETS = [
 
 const TNG_LOW_THRESHOLD = 20;
 const MAX_ACCOUNTS = 10;
+const IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
 
 function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem('mbt_theme') || 'night');
   const [lang, setLang] = useState(() => localStorage.getItem('mbt_lang') || 'bm');
-  const t = COPY[lang] || COPY.bm;
+  const t = TEXT[lang] || TEXT.bm;
+  const msg = (bm, en) => (lang === 'bm' ? bm : en);
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
@@ -282,7 +496,7 @@ function App() {
   const [authBusy, setAuthBusy] = useState(false);
   const [authMsg, setAuthMsg] = useState('');
 
-  // Welcome popup & username editor
+  // Welcome popup (only on actual sign in) & username editor
   const [showWelcome, setShowWelcome] = useState(false);
   const [editingUsername, setEditingUsername] = useState(false);
   const [newUsername, setNewUsername] = useState('');
@@ -295,6 +509,39 @@ function App() {
   const [busy, setBusy] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [notice, setNotice] = useState('');
+
+  // Auto-dismiss floating toast after 4 seconds
+  useEffect(() => {
+    if (!notice) return;
+    const timer = setTimeout(() => setNotice(''), 4000);
+    return () => clearTimeout(timer);
+  }, [notice]);
+
+  // Auto-logout after 30 minutes of inactivity
+  useEffect(() => {
+    if (!session || !supabase) return;
+    let idleTimer;
+    const resetIdleTimer = () => {
+      clearTimeout(idleTimer);
+      idleTimer = setTimeout(async () => {
+        await supabase.auth.signOut();
+        setAuthMsg(
+          lang === 'bm'
+            ? 'Sesi anda telah tamat secara automatik selepas 30 minit tidak aktif.'
+            : 'You have been automatically logged out after 30 minutes of inactivity.'
+        );
+      }, IDLE_TIMEOUT_MS);
+    };
+
+    const events = ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart'];
+    events.forEach(ev => window.addEventListener(ev, resetIdleTimer, { passive: true }));
+    resetIdleTimer();
+
+    return () => {
+      clearTimeout(idleTimer);
+      events.forEach(ev => window.removeEventListener(ev, resetIdleTimer));
+    };
+  }, [session, lang]);
 
   const [tx, setTx] = useState([]);
   const [prevStats, setPrevStats] = useState({ spent: 0, income: 0 });
@@ -318,7 +565,7 @@ function App() {
   const [date, setDate] = useState(todayStr);
   const [note, setNote] = useState('');
 
-  // Expense filters & edit
+  // Expense filters & modal edit
   const [txSearch, setTxSearch] = useState('');
   const [txCategoryFilter, setTxCategoryFilter] = useState('all');
   const [calendarDate, setCalendarDate] = useState('');
@@ -351,7 +598,7 @@ function App() {
   const [goalInitial, setGoalInitial] = useState('');
   const [goalAddAmounts, setGoalAddAmounts] = useState({});
 
-  // Accounts & transfer
+  // Accounts & transfer & modal edit
   const [newAccName, setNewAccName] = useState('');
   const [newAccType, setNewAccType] = useState('bank');
   const [newAccBalance, setNewAccBalance] = useState('');
@@ -360,7 +607,7 @@ function App() {
   const [transferAmount, setTransferAmount] = useState('');
   const [transferNote, setTransferNote] = useState('');
 
-  const [editingAccount, setEditingAccount] = useState(null);
+  const [editingAccountObj, setEditingAccountObj] = useState(null);
   const [editAccountName, setEditAccountName] = useState('');
   const [editAccountBalance, setEditAccountBalance] = useState('');
   const [editAccountIsSavings, setEditAccountIsSavings] = useState(false);
@@ -372,7 +619,6 @@ function App() {
     return session.user.email?.split('@')[0] || 'User';
   }, [session]);
 
-  // User-selected savings account IDs stored in user_metadata (fallback to first bank account)
   const savingsAccountIds = useMemo(() => {
     const saved = session?.user?.user_metadata?.savings_account_ids;
     if (Array.isArray(saved) && saved.length > 0) return saved;
@@ -380,7 +626,6 @@ function App() {
     return firstBank ? [firstBank.id] : [];
   }, [session, accounts]);
 
-  // Tabung Goals stored in user_metadata
   const savingsGoals = useMemo(() => {
     const list = session?.user?.user_metadata?.savings_goals;
     return Array.isArray(list) ? list : [];
@@ -388,23 +633,17 @@ function App() {
 
   useEffect(() => {
     if (!supabase) return;
+    // Restore session silently WITHOUT popping up Welcome Modal
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
-      if (data.session && !sessionStorage.getItem('mbt_welcomed')) {
-        setShowWelcome(true);
-        sessionStorage.setItem('mbt_welcomed', '1');
-      }
     });
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
+      // Show Welcome Modal ONLY when user actively signs in
       if (event === 'SIGNED_IN' && s) {
         setShowWelcome(true);
-        sessionStorage.setItem('mbt_welcomed', '1');
-      }
-      if (event === 'SIGNED_OUT') {
-        sessionStorage.removeItem('mbt_welcomed');
       }
     });
     return () => subscription.unsubscribe();
@@ -451,7 +690,7 @@ function App() {
     setSubmitting(false);
     if (ok) {
       setEditingUsername(false);
-      setNotice(lang === 'bm' ? `Username dikemas kini kepada "${clean}".` : `Username updated to "${clean}".`);
+      setNotice(msg(`Username dikemas kini kepada "${clean}".`, `Username updated to "${clean}".`));
     }
   }
 
@@ -465,11 +704,17 @@ function App() {
     const ok = await updateUserMeta({ savings_account_ids: nextIds });
     setSubmitting(false);
     if (ok) {
-      const accName = accounts.find(a => a.id === accId)?.name || 'Akaun';
+      const accName = accounts.find(a => a.id === accId)?.name || 'Account';
       setNotice(
         !exists
-          ? `${accName} ditandakan sebagai Tabung / Akaun Simpanan (20%).`
-          : `${accName} dikeluarkan daripada senarai Akaun Simpanan (20%).`
+          ? msg(
+              `${accName} ditandakan sebagai Akaun Simpanan (20%).`,
+              `${accName} marked as a Savings (20%) account.`
+            )
+          : msg(
+              `${accName} dikeluarkan daripada senarai Akaun Simpanan (20%).`,
+              `${accName} removed from Savings (20%) accounts.`
+            )
       );
     }
   }
@@ -481,7 +726,12 @@ function App() {
     const target = Number(goalTarget);
     const initial = safeNum(goalInitial);
     if (!name || !target || target <= 0 || !goalDate) {
-      setNotice('Sila isi nama tabung, jumlah sasaran, dan tarikh sasaran.');
+      setNotice(
+        msg(
+          'Sila isi nama tabung, jumlah sasaran, dan tarikh sasaran.',
+          'Please fill in the tabung name, target amount, and target date.'
+        )
+      );
       return;
     }
     const newGoal = {
@@ -499,7 +749,7 @@ function App() {
       setGoalTarget('');
       setGoalDate('');
       setGoalInitial('');
-      setNotice(`Tabung "${name}" (${money(target)}) berjaya dicipta!`);
+      setNotice(msg(`Tabung "${name}" (${money(target)}) berjaya dicipta!`, `Goal "${name}" (${money(target)}) created!`));
     }
   }
 
@@ -507,7 +757,7 @@ function App() {
     if (submitting) return;
     const amt = Number(goalAddAmounts[goalId]);
     if (!amt || amt <= 0) {
-      setNotice('Masukkan amaun simpanan yang sah.');
+      setNotice(msg('Masukkan amaun simpanan yang sah.', 'Please enter a valid savings amount.'));
       return;
     }
     const nextGoals = savingsGoals.map(g =>
@@ -518,7 +768,7 @@ function App() {
     setSubmitting(false);
     if (ok) {
       setGoalAddAmounts(prev => ({ ...prev, [goalId]: '' }));
-      setNotice(`Berjaya tambah ${money(amt)} ke dalam tabung sasaran!`);
+      setNotice(msg(`Berjaya tambah ${money(amt)} ke dalam tabung sasaran!`, `Added ${money(amt)} to your goal tabung!`));
     }
   }
 
@@ -529,7 +779,7 @@ function App() {
     const ok = await updateUserMeta({ savings_goals: nextGoals });
     setSubmitting(false);
     if (ok) {
-      setNotice('Tabung sasaran telah dipadam.');
+      setNotice(msg('Tabung sasaran telah dipadam.', 'Goal tabung deleted.'));
     }
   }
 
@@ -714,7 +964,7 @@ function App() {
 
   async function auth(mode) {
     if (!supabase) {
-      setAuthMsg('Cloud belum disambungkan. Semak fail .env.');
+      setAuthMsg(msg('Cloud belum disambungkan. Semak fail .env.', 'Cloud not connected. Check .env file.'));
       return;
     }
     setAuthBusy(true);
@@ -730,19 +980,14 @@ function App() {
     setAuthMsg(
       r.error?.message ||
         (mode === 'signup'
-          ? lang === 'bm'
-            ? 'Semak email untuk pengesahan akaun.'
-            : 'Check your email to confirm your account.'
-          : lang === 'bm'
-          ? 'Berjaya log masuk.'
-          : 'Signed in successfully.')
+          ? msg('Semak email untuk pengesahan akaun.', 'Check your email to confirm your account.')
+          : msg('Berjaya log masuk.', 'Signed in successfully.'))
     );
     setAuthBusy(false);
   }
 
   const daysInSelectedMonth = monthEnd(month);
 
-  // Auto-sync active recurring bills per category
   const activeRecurring = recurring.filter(r => r.active);
   const recurringByCategory = useMemo(() => {
     const map = {};
@@ -754,7 +999,6 @@ function App() {
     return map;
   }, [activeRecurring]);
 
-  // Effective categories (if recurring rules target a category, its budget auto-locks to recurring sum)
   const effectiveCategories = useMemo(() => {
     return budget.categories.map(c => {
       const recSum = recurringByCategory[c.name] || 0;
@@ -835,8 +1079,12 @@ function App() {
       .filter(t => savingsAccountIds.includes(t.from_account_id) && !savingsAccountIds.includes(t.to_account_id))
       .reduce((s, t) => s + safeNum(t.amount), 0);
 
-  const monthlySavingsAchieved = Math.max(0, manualSavingsNet + transferToSavingsNet);
-  const savingsProgressPct = savingsLimit > 0 ? Math.round((monthlySavingsAchieved / savingsLimit) * 100) : 0;
+  const monthlyFlows = Math.max(0, manualSavingsNet + transferToSavingsNet);
+  // Recognize existing savings account balance automatically so if it already covers the 20% target, it's auto-achieved!
+  const effectiveSavingsAchieved = Math.max(totalSavingsAccountBalance, monthlyFlows);
+  const isSavingsTargetMet = savingsLimit > 0 && effectiveSavingsAchieved >= savingsLimit - 0.001;
+  const savingsProgressPct =
+    savingsLimit > 0 ? Math.min(100, Math.round((effectiveSavingsAchieved / savingsLimit) * 100)) : 0;
 
   const dueOrOverdueRecurring = activeRecurring.filter(r => {
     const st = getRecurringStatus(r.next_due_date);
@@ -915,11 +1163,16 @@ function App() {
 
   async function saveBudget() {
     if (allocationError) {
-      setNotice(`Allocation keperluan melebihi had ${money(needsLimit)}. Kurangkan kategori dahulu.`);
+      setNotice(
+        msg(
+          `Allocation keperluan melebihi had ${money(needsLimit)}. Kurangkan kategori dahulu.`,
+          `Needs allocation exceeds limit of ${money(needsLimit)}. Reduce categories first.`
+        )
+      );
       return;
     }
     if (Math.abs(budget.needsPct + budget.wantsPct + budget.savingsPct - 100) > 0.001) {
-      setNotice('Jumlah peratus mesti tepat 100%.');
+      setNotice(msg('Jumlah peratus mesti tepat 100%.', 'Percentages must total exactly 100%.'));
       return;
     }
     setSubmitting(true);
@@ -941,20 +1194,20 @@ function App() {
       return;
     }
     setSavedBudget(true);
-    setNotice('Allocation ' + month + ' berjaya disimpan ke cloud.');
+    setNotice(msg(`Allocation ${month} berjaya disimpan ke cloud.`, `Allocation for ${month} saved to cloud.`));
   }
 
   async function addAccount(e) {
     e.preventDefault();
     if (submitting) return;
     if (accounts.length >= MAX_ACCOUNTS) {
-      setNotice(`Had maksimum ${MAX_ACCOUNTS} akaun/tabung telah dicapai.`);
+      setNotice(msg(`Had maksimum ${MAX_ACCOUNTS} akaun/tabung telah dicapai.`, `Maximum limit of ${MAX_ACCOUNTS} accounts/tabung reached.`));
       return;
     }
     const cleanName = newAccName.trim();
     const openBal = safeNum(newAccBalance);
     if (!cleanName) {
-      setNotice('Sila masukkan nama bank atau tabung.');
+      setNotice(msg('Sila masukkan nama bank atau tabung.', 'Please enter a bank or tabung name.'));
       return;
     }
 
@@ -973,7 +1226,7 @@ function App() {
 
     if (error) {
       setSubmitting(false);
-      setNotice('Gagal menambah akaun: ' + error.message);
+      setNotice(msg('Gagal menambah akaun: ', 'Failed to add account: ') + error.message);
       return;
     }
 
@@ -985,20 +1238,23 @@ function App() {
     setNewAccBalance('');
     setNewAccType('bank');
     setSubmitting(false);
-    setNotice(`"${cleanName}" (${money(openBal)}) berjaya ditambah!`);
+    setNotice(msg(`"${cleanName}" (${money(openBal)}) berjaya ditambah!`, `"${cleanName}" (${money(openBal)}) added successfully!`));
     loadAccounts();
   }
 
   async function removeAccount(acc) {
     if (submitting) return;
     if (accounts.length <= 1) {
-      setNotice('Sekurang-kurangnya satu akaun mesti dikekalkan.');
+      setNotice(msg('Sekurang-kurangnya satu akaun mesti dikekalkan.', 'At least one account must be kept.'));
       return;
     }
     const hasEntries = accountEntries.some(e => e.account_id === acc.id);
     if (hasEntries || Math.abs(acc.balance) > 0.001) {
       setNotice(
-        `Akaun "${acc.name}" masih mempunyai baki atau sejarah rekod. Kosongkan baki / padam rekod berkaitan dahulu.`
+        msg(
+          `Akaun "${acc.name}" masih mempunyai baki atau sejarah rekod. Kosongkan baki / padam rekod berkaitan dahulu.`,
+          `Account "${acc.name}" still has a balance or history. Clear balance or related records first.`
+        )
       );
       return;
     }
@@ -1013,10 +1269,10 @@ function App() {
     }
     setSubmitting(false);
     if (error) {
-      setNotice('Gagal memadam akaun: ' + error.message);
+      setNotice(msg('Gagal memadam akaun: ', 'Failed to delete account: ') + error.message);
       return;
     }
-    setNotice(`Akaun "${acc.name}" telah dipadam.`);
+    setNotice(msg(`Akaun "${acc.name}" telah dipadam.`, `Account "${acc.name}" deleted.`));
     loadAccounts();
   }
 
@@ -1026,7 +1282,7 @@ function App() {
     const src = incSource.trim();
     const val = Number(incAmount);
     if (!src || !val || val <= 0 || !incAccount) {
-      setNotice('Sila isi sumber pendapatan, amaun sah dan akaun penerima.');
+      setNotice(msg('Sila isi sumber pendapatan, amaun sah dan akaun penerima.', 'Please fill in source, valid amount, and destination account.'));
       return;
     }
 
@@ -1047,7 +1303,7 @@ function App() {
 
     if (error) {
       setSubmitting(false);
-      setNotice('Gagal simpan pendapatan: ' + error.message);
+      setNotice(msg('Gagal simpan pendapatan: ', 'Failed to save income: ') + error.message);
       return;
     }
 
@@ -1066,7 +1322,7 @@ function App() {
       if (ledgerError) {
         await supabase.from('income_entries').delete().eq('id', data.id);
         setSubmitting(false);
-        setNotice('Gagal kreditkan ke lejar akaun: ' + ledgerError.message);
+        setNotice(msg('Gagal kreditkan ke lejar akaun: ', 'Failed to credit account ledger: ') + ledgerError.message);
         return;
       }
     }
@@ -1077,8 +1333,14 @@ function App() {
     setSubmitting(false);
     setNotice(
       incStatus === 'received'
-        ? `Pendapatan "${src}" (${money(val)}) diterima dan dikreditkan ke akaun!`
-        : `Pendapatan dijangka "${src}" (${money(val)}) direkodkan.`
+        ? msg(
+            `Pendapatan "${src}" (${money(val)}) diterima dan dikreditkan ke akaun!`,
+            `Income "${src}" (${money(val)}) received and credited to account!`
+          )
+        : msg(
+            `Pendapatan dijangka "${src}" (${money(val)}) direkodkan.`,
+            `Expected income "${src}" (${money(val)}) recorded.`
+          )
     );
     loadRecords(month);
     loadAccounts();
@@ -1096,7 +1358,7 @@ function App() {
 
     if (error) {
       setSubmitting(false);
-      setNotice('Gagal kemas kini status: ' + error.message);
+      setNotice(msg('Gagal kemas kini status: ', 'Failed to update status: ') + error.message);
       return;
     }
 
@@ -1114,18 +1376,23 @@ function App() {
     if (ledgerError) {
       await supabase.from('income_entries').update({ status: 'expected' }).eq('id', item.id);
       setSubmitting(false);
-      setNotice('Gagal kreditkan akaun: ' + ledgerError.message);
+      setNotice(msg('Gagal kreditkan akaun: ', 'Failed to credit account: ') + ledgerError.message);
       return;
     }
 
     setSubmitting(false);
-    setNotice(`"${item.source_name}" (${money(item.amount)}) disahkan diterima dan dikreditkan ke akaun!`);
+    setNotice(
+      msg(
+        `"${item.source_name}" (${money(item.amount)}) disahkan diterima dan dikreditkan ke akaun!`,
+        `"${item.source_name}" (${money(item.amount)}) confirmed received and credited!`
+      )
+    );
     loadRecords(month);
     loadAccounts();
   }
 
   async function removeIncome(id) {
-    await removeLinkedRecord('income_entries', 'income', id, 'Rekod pendapatan');
+    await removeLinkedRecord('income_entries', 'income', id, msg('Rekod pendapatan', 'Income record'));
   }
 
   async function addRecurringRule(e) {
@@ -1134,7 +1401,12 @@ function App() {
     const title = recTitle.trim();
     const val = Number(recAmount);
     if (!title || !val || val <= 0 || !recAccount || !recDueDate) {
-      setNotice('Sila lengkapkan nama bil, amaun, tarikh dan akaun pembayaran.');
+      setNotice(
+        msg(
+          'Sila lengkapkan nama bil, amaun, tarikh dan akaun pembayaran.',
+          'Please complete bill name, amount, date, and payment account.'
+        )
+      );
       return;
     }
 
@@ -1152,13 +1424,18 @@ function App() {
     setSubmitting(false);
 
     if (error) {
-      setNotice('Gagal simpan komitmen berulang: ' + error.message);
+      setNotice(msg('Gagal simpan komitmen berulang: ', 'Failed to save recurring rule: ') + error.message);
       return;
     }
 
     setRecTitle('');
     setRecAmount('');
-    setNotice(`Komitmen "${title}" (${money(val)}) dijadualkan & dikemas kini dalam bajet ${recCategory}.`);
+    setNotice(
+      msg(
+        `Komitmen "${title}" (${money(val)}) dijadualkan & dikemas kini dalam bajet ${recCategory}.`,
+        `Commitment "${title}" (${money(val)}) scheduled & synced to ${recCategory} budget.`
+      )
+    );
     loadRecords(month);
   }
 
@@ -1169,7 +1446,7 @@ function App() {
     const ok = await recordExpenseItem(
       safeNum(rule.amount),
       rule.category,
-      `Komitmen berulang: ${rule.title}`,
+      `Recurring: ${rule.title}`,
       payDate,
       rule.account_id
     );
@@ -1183,11 +1460,21 @@ function App() {
       .eq('user_id', session.user.id);
 
     if (error) {
-      setNotice('Bayaran direkod, tetapi gagal kemas kini tarikh seterusnya: ' + error.message);
+      setNotice(
+        msg(
+          'Bayaran direkod, tetapi gagal kemas kini tarikh seterusnya: ',
+          'Payment recorded, but failed to advance next due date: '
+        ) + error.message
+      );
       return;
     }
 
-    setNotice(`"${rule.title}" (${money(rule.amount)}) dibayar! Tarikh seterusnya: ${nextDate}.`);
+    setNotice(
+      msg(
+        `"${rule.title}" (${money(rule.amount)}) dibayar! Tarikh seterusnya: ${nextDate}.`,
+        `"${rule.title}" (${money(rule.amount)}) paid! Next due date: ${nextDate}.`
+      )
+    );
     loadRecords(month);
   }
 
@@ -1217,7 +1504,7 @@ function App() {
       setNotice(error.message);
       return;
     }
-    setNotice('Jadual komitmen berulang telah dipadam.');
+    setNotice(msg('Jadual komitmen berulang telah dipadam.', 'Recurring commitment deleted.'));
     loadRecords(month);
   }
 
@@ -1226,13 +1513,18 @@ function App() {
     const value = Number(txAmount);
     if (!value || value <= 0) return false;
     if (!txAccId) {
-      setNotice('Pilih akaun pembayaran dahulu.');
+      setNotice(msg('Pilih akaun pembayaran dahulu.', 'Please select a payment account first.'));
       return false;
     }
 
     const paidAcc = accountRows.find(a => a.id === txAccId);
     if (!paidAcc || paidAcc.balance < value - 0.001) {
-      setNotice(`Baki ${paidAcc?.name || 'akaun'} tidak mencukupi (${money(paidAcc?.balance || 0)}).`);
+      setNotice(
+        msg(
+          `Baki ${paidAcc?.name || 'akaun'} tidak mencukupi (${money(paidAcc?.balance || 0)}).`,
+          `Insufficient balance in ${paidAcc?.name || 'account'} (${money(paidAcc?.balance || 0)}).`
+        )
+      );
       return false;
     }
 
@@ -1243,14 +1535,24 @@ function App() {
         tx.filter(x => x.category === txCategory).reduce((s, x) => s + safeNum(x.amount), 0) +
         (isTollCat ? legacyTollSpent : 0);
       if (used + value > safeNum(selected.budget) + 0.001) {
-        setNotice(`Perbelanjaan ${txCategory} akan melebihi allocation ${money(selected.budget)}.`);
+        setNotice(
+          msg(
+            `Perbelanjaan ${txCategory} akan melebihi allocation ${money(selected.budget)}.`,
+            `${txCategory} expense will exceed its ${money(selected.budget)} allocation.`
+          )
+        );
         return false;
       }
     }
 
     if (txCategory === 'Wants' || txCategory === 'Kehendak') {
       if (wantsSpent + value > wantsLimit + 0.001) {
-        setNotice(`Perbelanjaan kehendak akan melebihi allocation ${money(wantsLimit)}.`);
+        setNotice(
+          msg(
+            `Perbelanjaan kehendak akan melebihi allocation ${money(wantsLimit)}.`,
+            `Wants expense will exceed its ${money(wantsLimit)} allocation.`
+          )
+        );
         return false;
       }
     }
@@ -1289,12 +1591,17 @@ function App() {
     if (ledgerError) {
       await supabase.from('transactions').delete().eq('id', data.id);
       setSubmitting(false);
-      setNotice('Transaksi tidak direkodkan ke akaun: ' + ledgerError.message);
+      setNotice(msg('Transaksi tidak direkodkan ke akaun: ', 'Transaction failed on account ledger: ') + ledgerError.message);
       return false;
     }
 
     setSubmitting(false);
-    setNotice(`Perbelanjaan ${txCategory} (${money(value)}) direkodkan dari ${paidAcc.name}.`);
+    setNotice(
+      msg(
+        `Perbelanjaan ${txCategory} (${money(value)}) direkodkan dari ${paidAcc.name}.`,
+        `${txCategory} expense (${money(value)}) recorded from ${paidAcc.name}.`
+      )
+    );
     loadRecords(month);
     loadAccounts();
     return true;
@@ -1340,14 +1647,19 @@ function App() {
     const old = tx.find(x => x.id === editingTx);
     const value = Number(editTxForm.amount);
     if (!old || !Number.isFinite(value) || value <= 0) {
-      setNotice('Masukkan amaun yang sah.');
+      setNotice(msg('Masukkan amaun yang sah.', 'Please enter a valid amount.'));
       return;
     }
 
     const paidAcc = accountRows.find(a => a.id === old.account_id);
     const diff = value - safeNum(old.amount);
     if (paidAcc && diff > 0 && paidAcc.balance < diff - 0.001) {
-      setNotice(`Baki ${paidAcc.name} tidak mencukupi untuk penambahan amaun ini.`);
+      setNotice(
+        msg(
+          `Baki ${paidAcc.name} tidak mencukupi untuk penambahan amaun ini.`,
+          `Insufficient balance in ${paidAcc.name} for this amount increase.`
+        )
+      );
       return;
     }
 
@@ -1359,7 +1671,12 @@ function App() {
         .reduce((sum, x) => sum + safeNum(x.amount), 0);
       const tollExtra = ['tol', 'toll'].includes(nextCategory.trim().toLowerCase()) ? legacyTollSpent : 0;
       if (otherUsed + tollExtra + value > safeNum(categoryLimit.budget) + 0.001) {
-        setNotice(`Edit ini akan melebihi allocation ${money(categoryLimit.budget)}.`);
+        setNotice(
+          msg(
+            `Edit ini akan melebihi allocation ${money(categoryLimit.budget)}.`,
+            `This edit exceeds the ${money(categoryLimit.budget)} allocation.`
+          )
+        );
         return;
       }
     }
@@ -1369,7 +1686,12 @@ function App() {
         .filter(x => ['Wants', 'Kehendak'].includes(x.category) && x.id !== editingTx)
         .reduce((sum, x) => sum + safeNum(x.amount), 0);
       if (otherUsed + value > wantsLimit + 0.001) {
-        setNotice(`Edit ini akan melebihi allocation kehendak ${money(wantsLimit)}.`);
+        setNotice(
+          msg(
+            `Edit ini akan melebihi allocation kehendak ${money(wantsLimit)}.`,
+            `This edit exceeds the ${money(wantsLimit)} wants allocation.`
+          )
+        );
         return;
       }
     }
@@ -1389,7 +1711,7 @@ function App() {
 
     if (error) {
       setSubmitting(false);
-      setNotice('Gagal mengemas kini transaksi: ' + error.message);
+      setNotice(msg('Gagal mengemas kini transaksi: ', 'Failed to update transaction: ') + error.message);
       return;
     }
 
@@ -1410,13 +1732,13 @@ function App() {
         .update({ amount: old.amount, category: old.category, note: old.note, spent_on: old.spent_on })
         .eq('id', editingTx);
       setSubmitting(false);
-      setNotice('Transaksi tidak dikemas kini pada lejar akaun: ' + ledgerError.message);
+      setNotice(msg('Transaksi tidak dikemas kini pada lejar akaun: ', 'Failed on account ledger: ') + ledgerError.message);
       return;
     }
 
     setSubmitting(false);
     cancelEditTx();
-    setNotice('Transaksi berjaya dikemas kini.');
+    setNotice(msg('Transaksi berjaya dikemas kini.', 'Transaction updated successfully.'));
     await loadRecords(month);
     await loadAccounts();
   }
@@ -1437,7 +1759,7 @@ function App() {
       setNotice(r.error.message);
       return;
     }
-    setNotice('Transaksi dan kesan pada baki akaun telah dipadam.');
+    setNotice(msg('Transaksi dan kesan pada baki akaun telah dipadam.', 'Transaction deleted and account balance restored.'));
     loadRecords(month);
     loadAccounts();
   }
@@ -1450,7 +1772,7 @@ function App() {
       .eq('source_id', id)
       .eq('source_type', sourceType);
     if (ledgerError) {
-      setNotice('Gagal memadam rekod akaun: ' + ledgerError.message);
+      setNotice(msg('Gagal memadam rekod akaun: ', 'Failed to delete account record: ') + ledgerError.message);
       return;
     }
     const { error } = await supabase.from(table).delete().eq('id', id).eq('user_id', session.user.id);
@@ -1459,19 +1781,24 @@ function App() {
       await loadAccounts();
       return;
     }
-    setNotice(label + ' berjaya dipadam dan baki akaun dikemas kini.');
+    setNotice(
+      msg(
+        `${label} berjaya dipadam dan baki akaun dikemas kini.`,
+        `${label} deleted and account balance updated.`
+      )
+    );
     await loadRecords(month);
     await loadAccounts();
   }
 
   async function removeTng(id) {
-    await removeLinkedRecord('tng_entries', 'tng', id, 'Rekod TNG');
+    await removeLinkedRecord('tng_entries', 'tng', id, msg('Rekod TNG', 'TNG record'));
   }
   async function removeSavings(id) {
-    await removeLinkedRecord('savings_entries', 'savings', id, 'Rekod simpanan');
+    await removeLinkedRecord('savings_entries', 'savings', id, msg('Rekod simpanan', 'Savings record'));
   }
   async function removeTransfer(id) {
-    await removeLinkedRecord('transfers', 'transfer', id, 'Pindahan');
+    await removeLinkedRecord('transfers', 'transfer', id, msg('Pindahan', 'Transfer'));
   }
 
   async function removeAccountEntry(entry) {
@@ -1480,19 +1807,29 @@ function App() {
     if (entry.source_type === 'savings') return removeSavings(entry.source_id);
     if (entry.source_type === 'transfer') return removeTransfer(entry.source_id);
     if (entry.source_type === 'income') return removeIncome(entry.source_id);
-    setNotice('Jenis rekod ini tidak boleh dipadam dari sini.');
+    setNotice(msg('Jenis rekod ini tidak boleh dipadam dari sini.', 'This record type cannot be deleted here.'));
   }
 
   async function executeTransfer(srcId, dstId, amt, trNote, trDate) {
     if (submitting) return false;
     const v = Number(amt);
     if (!srcId || !dstId || srcId === dstId || !v || v <= 0) {
-      setNotice('Semak akaun asal, akaun penerima dan amaun pindahan.');
+      setNotice(
+        msg(
+          'Semak akaun asal, akaun penerima dan amaun pindahan.',
+          'Check source account, destination account, and transfer amount.'
+        )
+      );
       return false;
     }
     const from = accountRows.find(a => a.id === srcId);
     if (!from || from.balance < v - 0.001) {
-      setNotice(`Baki ${from?.name || 'akaun asal'} tidak mencukupi (${money(from?.balance || 0)}).`);
+      setNotice(
+        msg(
+          `Baki ${from?.name || 'akaun asal'} tidak mencukupi (${money(from?.balance || 0)}).`,
+          `Insufficient balance in ${from?.name || 'source account'} (${money(from?.balance || 0)}).`
+        )
+      );
       return false;
     }
 
@@ -1543,7 +1880,7 @@ function App() {
     if (result.error) {
       await supabase.from('transfers').delete().eq('id', data.id);
       setSubmitting(false);
-      setNotice('Pindahan gagal direkod: ' + result.error.message);
+      setNotice(msg('Pindahan gagal direkod: ', 'Transfer failed: ') + result.error.message);
       return false;
     }
 
@@ -1560,12 +1897,17 @@ function App() {
 
     const account = primarySavingsAccount;
     if (!account) {
-      setNotice('Akaun simpanan belum tersedia.');
+      setNotice(msg('Akaun simpanan belum tersedia.', 'No savings account available.'));
       return;
     }
 
     if (saveType === 'withdrawal' && account.balance < v - 0.001) {
-      setNotice(`Baki ${account.name} tidak mencukupi untuk pengeluaran ini.`);
+      setNotice(
+        msg(
+          `Baki ${account.name} tidak mencukupi untuk pengeluaran ini.`,
+          `Insufficient balance in ${account.name} for this withdrawal.`
+        )
+      );
       return;
     }
 
@@ -1594,14 +1936,19 @@ function App() {
     if (ledgerError) {
       await supabase.from('savings_entries').delete().eq('id', data.id);
       setSubmitting(false);
-      setNotice('Rekod akaun gagal: ' + ledgerError.message);
+      setNotice(msg('Rekod akaun gagal: ', 'Account entry failed: ') + ledgerError.message);
       return;
     }
 
     setSaveAmount('');
     setNote('');
     setSubmitting(false);
-    setNotice(`Rekod disimpan ke ${account.name} dan baki dikemas kini.`);
+    setNotice(
+      msg(
+        `Rekod disimpan ke ${account.name} dan baki dikemas kini.`,
+        `Saved to ${account.name} and balance updated.`
+      )
+    );
     loadRecords(month);
     loadAccounts();
   }
@@ -1616,8 +1963,14 @@ function App() {
       setTransferNote('');
       setNotice(
         isToSavings
-          ? `Pindahan ke ${toAcc?.name} berjaya dan terus dikira dalam kemajuan simpanan 20% bulan ini!`
-          : 'Pindahan berjaya. Ia tidak dikira sebagai perbelanjaan.'
+          ? msg(
+              `Pindahan ke ${toAcc?.name} berjaya dan terus dikira dalam simpanan 20%!`,
+              `Transfer to ${toAcc?.name} completed and counted toward 20% savings!`
+            )
+          : msg(
+              'Pindahan berjaya. Ia tidak dikira sebagai perbelanjaan.',
+              'Transfer completed. It is not counted as an expense.'
+            )
       );
     }
   }
@@ -1628,13 +1981,23 @@ function App() {
     const savAcc = primarySavingsAccount;
 
     if (!opsAcc || !savAcc || opsAcc.id === savAcc.id) {
-      setNotice('Sila tandakan sekurang-kurangnya satu akaun sebagai Tabung / Simpanan (20%) di tab Accounts.');
+      setNotice(
+        msg(
+          'Sila tandakan sekurang-kurangnya satu akaun sebagai Simpanan (20%) di tab Akaun.',
+          'Please mark at least one account as Savings (20%) in the Accounts tab.'
+        )
+      );
       return;
     }
 
     const sweepAmt = Math.min(spendableRemaining, opsAcc.balance);
     if (sweepAmt <= 0.01) {
-      setNotice(`Baki dalam ${opsAcc.name} tidak mencukupi untuk dipindahkan.`);
+      setNotice(
+        msg(
+          `Baki dalam ${opsAcc.name} tidak mencukupi untuk dipindahkan.`,
+          `Insufficient balance in ${opsAcc.name} to sweep.`
+        )
+      );
       return;
     }
 
@@ -1642,33 +2005,39 @@ function App() {
       opsAcc.id,
       savAcc.id,
       Number(sweepAmt.toFixed(2)),
-      `Lebihan bajet ${monthLabel} ke simpanan`,
+      `Surplus ${monthLabel} -> Savings`,
       date
     );
     if (ok) {
-      setNotice(`Lebihan ${money(sweepAmt)} berjaya dipindahkan ke ${savAcc.name}!`);
+      setNotice(
+        msg(
+          `Lebihan ${money(sweepAmt)} berjaya dipindahkan ke ${savAcc.name}!`,
+          `Surplus ${money(sweepAmt)} swept to ${savAcc.name}!`
+        )
+      );
     }
   }
 
   function beginEditAccount(acc) {
-    setEditingAccount(acc.id);
+    setEditingAccountObj(acc);
     setEditAccountName(acc.name);
     setEditAccountBalance(String(acc.balance.toFixed(2)));
     setEditAccountIsSavings(acc.isSavings);
   }
 
-  async function saveAccountDetails(e, acc) {
+  async function saveAccountDetails(e) {
     e.preventDefault();
-    if (submitting) return;
+    if (submitting || !editingAccountObj) return;
+    const acc = editingAccountObj;
     const cleanName = editAccountName.trim();
     const targetBalance = Number(editAccountBalance);
 
     if (!cleanName) {
-      setNotice('Nama akaun tidak boleh kosong.');
+      setNotice(msg('Nama akaun tidak boleh kosong.', 'Account name cannot be empty.'));
       return;
     }
     if (!Number.isFinite(targetBalance) || targetBalance < 0) {
-      setNotice('Masukkan jumlah baki yang sah.');
+      setNotice(msg('Masukkan jumlah baki yang sah.', 'Please enter a valid balance amount.'));
       return;
     }
 
@@ -1693,19 +2062,24 @@ function App() {
 
     setSubmitting(false);
     if (error) {
-      setNotice('Gagal mengemas kini akaun: ' + error.message);
+      setNotice(msg('Gagal mengemas kini akaun: ', 'Failed to update account: ') + error.message);
       return;
     }
 
-    setEditingAccount(null);
-    setNotice(`Akaun "${cleanName}" dikemas kini dengan baki ${money(targetBalance)}.`);
+    setEditingAccountObj(null);
+    setNotice(
+      msg(
+        `Akaun "${cleanName}" dikemas kini dengan baki ${money(targetBalance)}.`,
+        `Account "${cleanName}" updated with balance ${money(targetBalance)}.`
+      )
+    );
     loadAccounts();
   }
 
   function exportMonthlyCSV() {
     const escapeCsv = val => `"${String(val ?? '').replace(/"/g, '""')}"`;
     const rows = [
-      ['Tarikh', 'Jenis', 'Kategori / Sumber', 'Akaun', 'Amaun (RM)', 'Nota'],
+      ['Date', 'Type', 'Category / Source', 'Account', 'Amount (RM)', 'Note'],
       ...tx.map(x => [
         x.spent_on,
         'Expense',
@@ -1744,7 +2118,12 @@ function App() {
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
-    setNotice(`Fail sandaran MyBudgetTracker_${month}.csv berjaya dimuat turun.`);
+    setNotice(
+      msg(
+        `Fail sandaran MyBudgetTracker_${month}.csv berjaya dimuat turun.`,
+        `Backup file MyBudgetTracker_${month}.csv downloaded.`
+      )
+    );
   }
 
   const daily = useMemo(() => {
@@ -1849,7 +2228,10 @@ function App() {
           </div>
           {authMsg && <p className="notice">{authMsg}</p>}
           <p className="tiny">
-            Cloud storage menggunakan Supabase. Akaun anda hanya boleh membaca rekod sendiri.
+            {msg(
+              'Cloud storage menggunakan Supabase. Akaun anda hanya boleh membaca rekod sendiri.',
+              'Powered by Supabase Cloud. Your account can only access your own records.'
+            )}
           </p>
         </div>
       </div>
@@ -1857,9 +2239,23 @@ function App() {
 
   return (
     <div className="app">
+      {/* FLOATING LIQUID GLASS TOAST POPUP */}
+      {notice && (
+        <div className="toast-container" onClick={() => setNotice('')}>
+          <div className="toast-glass">
+            <div className="toast-icon">
+              <CheckCircle2 size={18} />
+            </div>
+            <div style={{ flex: 1 }}>{notice}</div>
+            <span style={{ opacity: 0.65, fontSize: 16 }}>×</span>
+          </div>
+        </div>
+      )}
+
+      {/* WELCOME MODAL (ONLY ON ACTUAL LOGIN) */}
       {showWelcome && (
-        <div className="welcome-overlay" onClick={() => setShowWelcome(false)}>
-          <div className="welcome-modal" onClick={e => e.stopPropagation()}>
+        <div className="modal-overlay" onClick={() => setShowWelcome(false)}>
+          <div className="glass-modal welcome-modal" onClick={e => e.stopPropagation()}>
             <div className="welcome-badge">
               <Sparkles size={26} />
             </div>
@@ -1904,6 +2300,128 @@ function App() {
             <button type="button" className="primary" style={{ width: '100%' }} onClick={() => setShowWelcome(false)}>
               {t.welcomeCta}
             </button>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL POPUP: EDIT TRANSACTION */}
+      {editingTx && (
+        <div className="modal-overlay" onClick={cancelEditTx}>
+          <div className="glass-modal" onClick={e => e.stopPropagation()}>
+            <div className="section-head">
+              <div>
+                <h3>{t.expEditTitle}</h3>
+                <p className="muted">{t.expEditSub}</p>
+              </div>
+              <button type="button" className="icon-btn" onClick={cancelEditTx}>
+                ×
+              </button>
+            </div>
+            <form className="form" onSubmit={saveEditTx}>
+              <label>{t.incAmountLbl}</label>
+              <input
+                type="number"
+                min="0.01"
+                step="0.01"
+                required
+                autoFocus
+                value={editTxForm.amount}
+                onChange={e => setEditTxForm(f => ({ ...f, amount: e.target.value }))}
+              />
+              <label>{t.expCategory}</label>
+              <select
+                value={editTxForm.category}
+                onChange={e => setEditTxForm(f => ({ ...f, category: e.target.value }))}
+              >
+                {effectiveCategories.map(c => (
+                  <option key={c.id}>{c.name}</option>
+                ))}
+                <option>Wants</option>
+              </select>
+              <label>{t.incDateLbl}</label>
+              <input
+                type="date"
+                required
+                value={editTxForm.spent_on}
+                onChange={e => setEditTxForm(f => ({ ...f, spent_on: e.target.value }))}
+              />
+              <label>{t.incNoteLbl}</label>
+              <input
+                value={editTxForm.note}
+                onChange={e => setEditTxForm(f => ({ ...f, note: e.target.value }))}
+              />
+              <div className="auth-actions">
+                <button type="submit" className="primary" disabled={submitting}>
+                  {submitting ? '...' : t.saveChanges}
+                </button>
+                <button type="button" className="secondary" onClick={cancelEditTx}>
+                  {t.cancel}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL POPUP: EDIT ACCOUNT */}
+      {editingAccountObj && (
+        <div className="modal-overlay" onClick={() => setEditingAccountObj(null)}>
+          <div className="glass-modal" onClick={e => e.stopPropagation()}>
+            <div className="section-head">
+              <div>
+                <h3>{t.accEditTitle}</h3>
+                <p className="muted">{t.accEditSub}</p>
+              </div>
+              <button type="button" className="icon-btn" onClick={() => setEditingAccountObj(null)}>
+                ×
+              </button>
+            </div>
+            <form className="form" onSubmit={saveAccountDetails}>
+              <label>{msg('Nama akaun / tabung', 'Account / tabung name')}</label>
+              <input
+                type="text"
+                required
+                autoFocus
+                value={editAccountName}
+                onChange={e => setEditAccountName(e.target.value)}
+              />
+              <label>{msg('Baki semasa (RM)', 'Current balance (RM)')}</label>
+              <input
+                type="number"
+                step="0.01"
+                min="0"
+                required
+                value={editAccountBalance}
+                onChange={e => setEditAccountBalance(e.target.value)}
+              />
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  fontSize: 13,
+                  cursor: 'pointer',
+                  marginTop: 14,
+                  color: 'var(--text-main)',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  style={{ width: 16, height: 16 }}
+                  checked={editAccountIsSavings}
+                  onChange={e => setEditAccountIsSavings(e.target.checked)}
+                />
+                {msg('Jadikan Akaun Simpanan (20%)', 'Designate as Savings (20%) Account')}
+              </label>
+              <div className="auth-actions">
+                <button type="submit" className="primary" disabled={submitting}>
+                  {submitting ? '...' : t.saveChanges}
+                </button>
+                <button type="button" className="secondary" onClick={() => setEditingAccountObj(null)}>
+                  {t.cancel}
+                </button>
+              </div>
+            </form>
           </div>
         </div>
       )}
@@ -1966,7 +2484,7 @@ function App() {
             <button type="button" className="lang-toggle" onClick={toggleLang} title="Switch Language">
               <Globe size={14} /> {lang === 'bm' ? 'BM · EN' : 'EN · BM'}
             </button>
-            <button type="button" className="theme-toggle" onClick={toggleTheme} title="Tukar tema Light / Night">
+            <button type="button" className="theme-toggle" onClick={toggleTheme}>
               {theme === 'night' ? <Sun size={15} /> : <Moon size={15} />}
               {theme === 'night' ? t.lightMode : t.nightMode}
             </button>
@@ -1998,7 +2516,7 @@ function App() {
                   setNewUsername(displayName);
                   setEditingUsername(true);
                 }}
-                title="Klik untuk tukar username"
+                title={msg('Klik untuk tukar username', 'Click to edit username')}
               >
                 <User size={14} /> {displayName}
               </button>
@@ -2009,28 +2527,25 @@ function App() {
           </div>
         </header>
 
-        {notice && (
-          <div className="notice banner" onClick={() => setNotice('')}>
-            {notice} <span>×</span>
-          </div>
+        {(busy || budgetLoading) && (
+          <p className="muted">{msg('Memuatkan rekod cloud anda…', 'Loading your cloud records…')}</p>
         )}
-        {(busy || budgetLoading) && <p className="muted">Loading your cloud records…</p>}
 
         {tab === 'income' && (
           <section className="budget-page">
             <div className="stat-grid three-col">
               <Stat
-                label={`Received (${monthLabel})`}
+                label={`${t.incReceived} (${monthLabel})`}
                 value={money(totalReceivedIncome)}
                 icon={CheckCircle2}
               />
               <Stat
-                label={`Expected (${monthLabel})`}
+                label={`${t.incExpected} (${monthLabel})`}
                 value={money(totalExpectedIncome)}
                 icon={CalendarDays}
               />
               <Stat
-                label="Total projected income"
+                label={t.incProjected}
                 value={money(totalReceivedIncome + totalExpectedIncome)}
                 icon={ArrowDownCircle}
               />
@@ -2038,20 +2553,17 @@ function App() {
 
             <div className="content-grid">
               <div className="panel">
-                <h3>Add income source</h3>
-                <p className="muted">
-                  Rekod gaji, elaun atau pendapatan sampingan. Status "Received" terus mengkreditkan akaun
-                  penerima.
-                </p>
+                <h3>{t.incAddTitle}</h3>
+                <p className="muted">{t.incAddSub}</p>
                 <form className="form" onSubmit={addIncome}>
-                  <label>Source name</label>
+                  <label>{t.incSourceLbl}</label>
                   <input
                     required
                     value={incSource}
                     onChange={e => setIncSource(e.target.value)}
-                    placeholder="e.g. Gaji Bulanan, Elaun, Freelance"
+                    placeholder="e.g. Salary, Allowance, Freelance"
                   />
-                  <label>Amount (RM)</label>
+                  <label>{t.incAmountLbl}</label>
                   <input
                     type="number"
                     min="0.01"
@@ -2061,7 +2573,7 @@ function App() {
                     onChange={e => setIncAmount(e.target.value)}
                     placeholder="0.00"
                   />
-                  <label>Credit to account</label>
+                  <label>{t.incAccLbl}</label>
                   <select value={incAccount} onChange={e => setIncAccount(e.target.value)}>
                     {accountRows.map(a => (
                       <option key={a.id} value={a.id}>
@@ -2069,21 +2581,21 @@ function App() {
                       </option>
                     ))}
                   </select>
-                  <label>Status</label>
+                  <label>{t.incStatusLbl}</label>
                   <select value={incStatus} onChange={e => setIncStatus(e.target.value)}>
-                    <option value="received">Received (Sudah masuk akaun)</option>
-                    <option value="expected">Expected (Dijangka masuk)</option>
+                    <option value="received">{t.incStatusRec}</option>
+                    <option value="expected">{t.incStatusExp}</option>
                   </select>
-                  <label>Date</label>
+                  <label>{t.incDateLbl}</label>
                   <input type="date" value={date} onChange={e => setDate(e.target.value)} />
-                  <label>Note</label>
+                  <label>{t.incNoteLbl}</label>
                   <input
                     value={incNote}
                     onChange={e => setIncNote(e.target.value)}
-                    placeholder="e.g. Gaji bulan ini"
+                    placeholder="e.g. Monthly salary"
                   />
                   <button className="primary" disabled={submitting}>
-                    <Plus size={17} /> {submitting ? 'Saving...' : 'Save income'}
+                    <Plus size={17} /> {submitting ? '...' : t.incSaveBtn}
                   </button>
                 </form>
               </div>
@@ -2091,8 +2603,10 @@ function App() {
               <div className="panel">
                 <div className="section-head">
                   <div>
-                    <h3>{monthLabel} income records</h3>
-                    <p className="muted">{incomes.length} rekod pendapatan bulan ini</p>
+                    <h3>
+                      {monthLabel} · {t.incListTitle}
+                    </h3>
+                    <p className="muted">{incomes.length} records</p>
                   </div>
                   {totalReceivedIncome > 0 && (
                     <button
@@ -2101,10 +2615,15 @@ function App() {
                       onClick={() => {
                         updateBudget('income', totalReceivedIncome);
                         setTab('budget');
-                        setNotice('Jumlah pendapatan diterima telah dimasukkan ke tetapan bajet. Klik Save untuk simpan.');
+                        setNotice(
+                          msg(
+                            'Jumlah pendapatan diterima telah dimasukkan ke tetapan bajet. Klik Simpan.',
+                            'Received income applied to monthly budget settings. Click Save.'
+                          )
+                        );
                       }}
                     >
-                      Set as monthly budget →
+                      {t.incSetBudgetBtn}
                     </button>
                   )}
                 </div>
@@ -2133,7 +2652,6 @@ function App() {
                           className="secondary-btn small-btn"
                           disabled={submitting}
                           onClick={() => markIncomeReceived(item)}
-                          title="Sahkan pendapatan sudah diterima"
                         >
                           Mark Received
                         </button>
@@ -2141,14 +2659,14 @@ function App() {
                       <button
                         className="icon-btn"
                         onClick={() => removeIncome(item.id)}
-                        title="Delete income record"
+                        title="Delete"
                       >
                         <Trash2 size={15} />
                       </button>
                     </div>
                   ))
                 ) : (
-                  <p className="muted empty">Tiada rekod pendapatan untuk bulan ini.</p>
+                  <p className="muted empty">{t.incEmpty}</p>
                 )}
               </div>
             </div>
@@ -2160,10 +2678,8 @@ function App() {
             <div className="panel">
               <div className="section-head">
                 <div>
-                  <h3>Income & automatic split</h3>
-                  <p className="muted">
-                    Masukkan gaji bulan ini. Sistem terus kira 70% keperluan, 10% kehendak dan 20% simpanan.
-                  </p>
+                  <h3>{t.budSplitTitle}</h3>
+                  <p className="muted">{t.budSplitSub}</p>
                 </div>
                 <span className={savedBudget ? 'status' : 'status unsaved'}>
                   {savedBudget ? 'SAVED' : 'NOT SAVED'}
@@ -2172,20 +2688,21 @@ function App() {
               {totalReceivedIncome > 0 && Math.abs(budget.income - totalReceivedIncome) > 0.01 && (
                 <div className="sync-income-bar">
                   <span>
-                    Pendapatan diterima direkod dalam tab Income: <b>{money(totalReceivedIncome)}</b>
+                    {msg('Pendapatan diterima dalam tab Pendapatan:', 'Received income logged in Income tab:')}{' '}
+                    <b>{money(totalReceivedIncome)}</b>
                   </span>
                   <button
                     type="button"
                     className="secondary-btn small-btn"
                     onClick={() => updateBudget('income', totalReceivedIncome)}
                   >
-                    Guna jumlah ini
+                    {msg('Guna jumlah ini', 'Use this amount')}
                   </button>
                 </div>
               )}
               <div className="budget-input-grid two-col">
                 <div>
-                  <label>Gaji / income bulan ini (RM)</label>
+                  <label>{t.budIncomeLbl}</label>
                   <input
                     type="number"
                     min="0"
@@ -2195,7 +2712,7 @@ function App() {
                   />
                 </div>
                 <div>
-                  <label>Hari bekerja bulan ini</label>
+                  <label>{t.budWorkdaysLbl}</label>
                   <input
                     type="number"
                     min="0"
@@ -2207,15 +2724,15 @@ function App() {
               </div>
               <div className="split-cards">
                 <div>
-                  <small>70% · KEPERLUAN</small>
+                  <small>70% · NEEDS</small>
                   <b>{money(needsLimit)}</b>
                 </div>
                 <div>
-                  <small>10% · KEHENDAK</small>
+                  <small>10% · WANTS</small>
                   <b>{money(wantsLimit)}</b>
                 </div>
                 <div>
-                  <small>20% · SIMPANAN</small>
+                  <small>20% · SAVINGS</small>
                   <b>{money(savingsLimit)}</b>
                 </div>
               </div>
@@ -2224,11 +2741,8 @@ function App() {
             <div className="panel">
               <div className="section-head">
                 <div>
-                  <h3>Keperluan · Subcategories</h3>
-                  <p className="muted">
-                    Pilih mod kiraan bagi setiap kategori (Tetap Sebulan, Harian × Hari Bekerja, atau Harian ×
-                    Semua Hari Bulan Ini).
-                  </p>
+                  <h3>{t.budCatTitle}</h3>
+                  <p className="muted">{t.budCatSub}</p>
                 </div>
                 <b>
                   {money(categoryTotal)} / {money(needsLimit)}
@@ -2251,30 +2765,39 @@ function App() {
                         </div>
                         <small>
                           {c.isAutoRecurring
-                            ? 'Dikunci automatik daripada bil aktif dalam tab Bil Tetap'
+                            ? msg(
+                                'Dikunci automatik daripada bil aktif dalam tab Bil Tetap',
+                                'Auto-locked from active bills in Recurring tab'
+                              )
                             : mode === 'workdays'
-                            ? `Auto: RM/hari × ${budget.workdays} hari bekerja`
+                            ? msg(
+                                `Auto: RM/hari × ${budget.workdays} hari bekerja`,
+                                `Auto: RM/day × ${budget.workdays} workdays`
+                              )
                             : mode === 'alldays'
-                            ? `Auto: RM/hari × ${daysInSelectedMonth} hari bulan ini`
-                            : 'Peruntukan tetap sebulan'}
+                            ? msg(
+                                `Auto: RM/hari × ${daysInSelectedMonth} hari bulan ini`,
+                                `Auto: RM/day × ${daysInSelectedMonth} days this month`
+                              )
+                            : msg('Peruntukan tetap sebulan', 'Fixed monthly allocation')}
                         </small>
                       </div>
 
                       {c.isAutoRecurring ? (
                         <div>
-                          <label>Sumber kiraan</label>
+                          <label>{msg('Sumber kiraan', 'Calculation source')}</label>
                           <input type="text" disabled value="Auto-sync Recurring Bills" />
                         </div>
                       ) : (
                         <div>
-                          <label>Mod kiraan</label>
+                          <label>{msg('Mod kiraan', 'Calculation mode')}</label>
                           <select
                             value={mode}
                             onChange={e => updateCategory(c.id, 'calcMode', e.target.value)}
                           >
-                            <option value="fixed">Tetap sebulan (RM)</option>
-                            <option value="workdays">Sehari × Hari bekerja ({budget.workdays}d)</option>
-                            <option value="alldays">Sehari × Setiap hari ({daysInSelectedMonth}d)</option>
+                            <option value="fixed">{t.budModeFixed}</option>
+                            <option value="workdays">{t.budModeWork(budget.workdays)}</option>
+                            <option value="alldays">{t.budModeAll(daysInSelectedMonth)}</option>
                           </select>
                         </div>
                       )}
@@ -2286,7 +2809,7 @@ function App() {
                         </div>
                       ) : mode !== 'fixed' ? (
                         <div>
-                          <label>Kadar RM / hari</label>
+                          <label>{msg('Kadar RM / hari', 'Rate RM / day')}</label>
                           <input
                             type="number"
                             min="0"
@@ -2294,7 +2817,9 @@ function App() {
                             value={c.dailyAmount ?? 0}
                             onChange={e => updateCategory(c.id, 'dailyAmount', e.target.value)}
                           />
-                          <small className="muted">Jumlah bulan ini: {money(c.budget)}</small>
+                          <small className="muted">
+                            {msg('Jumlah bulan ini:', 'Monthly total:')} {money(c.budget)}
+                          </small>
                         </div>
                       ) : (
                         <div>
@@ -2309,7 +2834,7 @@ function App() {
                         </div>
                       )}
 
-                      <button className="icon-btn" onClick={() => removeCategory(c.id)} title="Remove category">
+                      <button className="icon-btn" onClick={() => removeCategory(c.id)} title="Remove">
                         <Trash2 size={16} />
                       </button>
                     </div>
@@ -2318,35 +2843,37 @@ function App() {
               </div>
               <div className="add-category">
                 <input
-                  placeholder="Nama subcategory baru (cth. Tol / Makan)"
+                  placeholder={msg('Nama subcategory baru (cth. Tol / Makan)', 'New subcategory name (e.g. Toll / Food)')}
                   value={newCat}
                   onChange={e => setNewCat(e.target.value)}
                 />
                 <select value={newCatMode} onChange={e => setNewCatMode(e.target.value)}>
-                  <option value="fixed">Tetap sebulan</option>
-                  <option value="workdays">Sehari × Hari bekerja</option>
-                  <option value="alldays">Sehari × Semua hari bulan</option>
+                  <option value="fixed">{t.budModeFixed}</option>
+                  <option value="workdays">{t.budModeWork(budget.workdays)}</option>
+                  <option value="alldays">{t.budModeAll(daysInSelectedMonth)}</option>
                 </select>
                 <input
                   type="number"
                   min="0"
                   step="0.01"
-                  placeholder={newCatMode === 'fixed' ? 'Allocation RM' : 'Kadar RM / hari'}
+                  placeholder={newCatMode === 'fixed' ? 'Allocation RM' : 'RM / day'}
                   value={newCatBudget}
                   onChange={e => setNewCatBudget(e.target.value)}
                 />
                 <button className="secondary-btn" onClick={addCategory}>
-                  <Plus size={16} /> Add category
+                  <Plus size={16} /> {t.budAddCatBtn}
                 </button>
               </div>
               {allocationError && (
                 <div className="error-box">
-                  Allocation keperluan melebihi had sebanyak {money(categoryTotal - needsLimit)}. Kurangkan
-                  peruntukan sebelum simpan.
+                  {msg(
+                    `Allocation keperluan melebihi had sebanyak ${money(categoryTotal - needsLimit)}. Kurangkan peruntukan sebelum simpan.`,
+                    `Needs allocation exceeds limit by ${money(categoryTotal - needsLimit)}. Reduce before saving.`
+                  )}
                 </div>
               )}
               <div className="allocation-left">
-                <span>Unallocated needs balance</span>
+                <span>{t.budUnalloc}</span>
                 <b>{money(needsLimit - categoryTotal)}</b>
               </div>
               <button
@@ -2354,7 +2881,7 @@ function App() {
                 disabled={allocationError || budgetLoading || submitting}
                 onClick={saveBudget}
               >
-                <Save size={17} /> {submitting ? 'Saving...' : "Save this month's allocation"}
+                <Save size={17} /> {submitting ? '...' : t.budSaveBtn}
               </button>
             </div>
           </section>
@@ -2403,11 +2930,18 @@ function App() {
             </section>
 
             <section className="stat-grid overview-stats">
-              <Stat
-                label={t.savingsAchieved}
-                value={`${money(monthlySavingsAchieved)} / ${money(savingsLimit)}`}
-                icon={Vault}
-              />
+              <div className="panel stat">
+                <div className="section-head">
+                  <div className="stat-icon">
+                    <Vault size={18} />
+                  </div>
+                  {isSavingsTargetMet && <span className="badge savings-tag">{t.achievedBadge}</span>}
+                </div>
+                <span className="muted">{t.savingsAchieved}</span>
+                <b>
+                  {money(effectiveSavingsAchieved)} / {money(savingsLimit)}
+                </b>
+              </div>
               <Stat label={t.wantsLeft} value={money(wantsLimit - wantsSpent)} icon={Wallet} />
               <Stat label={t.unallocatedNeeds} value={money(needsLimit - categoryTotal)} icon={ShieldAlert} />
               <Stat
@@ -2431,7 +2965,7 @@ function App() {
                   </p>
                 </div>
                 <button type="button" className="secondary-btn small-btn" onClick={() => setTab('recurring')}>
-                  Semak Bil
+                  {msg('Semak Bil', 'Check Bills')}
                 </button>
               </div>
             )}
@@ -2444,12 +2978,14 @@ function App() {
                     {tngAccountObj?.name || 'TNG'} low balance ({money(tngBalance)})
                   </b>
                   <p>
-                    Baki eWallet anda berada di bawah paras minimum {money(TNG_LOW_THRESHOLD)}. Sila buat pindahan
-                    (top-up) dalam tab Accounts sebelum perjalanan tol seterusnya.
+                    {msg(
+                      `Baki eWallet anda berada di bawah paras minimum ${money(TNG_LOW_THRESHOLD)}. Sila buat pindahan (top-up) dalam tab Akaun.`,
+                      `Your eWallet balance is below ${money(TNG_LOW_THRESHOLD)}. Top up via Transfer in the Accounts tab.`
+                    )}
                   </p>
                 </div>
                 <button type="button" className="secondary-btn small-btn" onClick={() => setTab('accounts')}>
-                  Top-up Sekarang
+                  Top-up
                 </button>
               </div>
             )}
@@ -2457,8 +2993,10 @@ function App() {
             {alerts.length > 0 ? (
               <>
                 <div className="section-head">
-                  <h3>Budget alerts</h3>
-                  <span className="muted">{alerts.length} kategori perlukan perhatian</span>
+                  <h3>{msg('Amaran bajet', 'Budget alerts')}</h3>
+                  <span className="muted">
+                    {alerts.length} {msg('kategori perlukan perhatian', 'categories need attention')}
+                  </span>
                 </div>
                 {alerts.map(x => (
                   <div className="alert" key={x.id}>
@@ -2468,14 +3006,7 @@ function App() {
                         {x.level}% budget used · {x.name}
                       </b>
                       <p>
-                        {x.level === 100
-                          ? 'Allocation kategori ini telah habis.'
-                          : x.level === 90
-                          ? 'Amaran kritikal: baki kategori semakin sedikit.'
-                          : x.level === 80
-                          ? 'Hampir mencapai had kategori.'
-                          : 'Peringatan: separuh daripada bajet kategori telah digunakan.'}{' '}
-                        ({x.percent}% digunakan · {money(Math.max(0, x.budget - x.used))} berbaki)
+                        {x.percent}% · {money(Math.max(0, x.budget - x.used))} {msg('berbaki', 'remaining')}
                       </p>
                     </div>
                   </div>
@@ -2487,10 +3018,12 @@ function App() {
                 <div className="alert">
                   <ShieldAlert size={18} />
                   <div>
-                    <b>All budgets are healthy — no alerts yet</b>
+                    <b>{msg('Semua bajet sihat — tiada amaran', 'All budgets are healthy — no alerts yet')}</b>
                     <p>
-                      Tiada kategori mencapai 50% penggunaan bajet dan tiada bil tertunggak. Amaran akan muncul
-                      secara automatik apabila mencapai tahap peringatan.
+                      {msg(
+                        'Tiada kategori mencapai 50% penggunaan bajet dan tiada bil tertunggak.',
+                        'No category has reached 50% usage and no recurring bills are overdue.'
+                      )}
                     </p>
                   </div>
                 </div>
@@ -2531,15 +3064,17 @@ function App() {
                 </div>
                 <div className="category">
                   <div className="category-head">
-                    <span>Savings (20% · Auto-tracked)</span>
+                    <span>
+                      Savings (20%) {isSavingsTargetMet ? `· ${t.achievedBadge}` : ''}
+                    </span>
                     <b>
-                      {money(monthlySavingsAchieved)} <em>/ {money(savingsLimit)} ({savingsProgressPct}%)</em>
+                      {money(effectiveSavingsAchieved)} <em>/ {money(savingsLimit)} ({savingsProgressPct}%)</em>
                     </b>
                   </div>
                   <div className="progress thin">
                     <i
                       className="savings-fill"
-                      style={{ width: Math.min(100, savingsProgressPct) + '%' }}
+                      style={{ width: savingsProgressPct + '%' }}
                     />
                   </div>
                 </div>
@@ -2551,15 +3086,15 @@ function App() {
                 <h2>{daysRemaining > 0 ? money(dailyLimit) : '—'}</h2>
                 <p className="muted">
                   {daysRemaining > 0
-                    ? `${money(Math.max(0, spendableRemaining))} baki untuk ${daysRemaining} hari termasuk hari ini.`
-                    : 'Bulan ini telah berlalu. Pilih bulan semasa atau bulan akan datang untuk melihat had harian.'}
+                    ? msg(
+                        `${money(Math.max(0, spendableRemaining))} baki untuk ${daysRemaining} hari termasuk hari ini.`,
+                        `${money(Math.max(0, spendableRemaining))} left across ${daysRemaining} day(s) including today.`
+                      )
+                    : msg(
+                        'Bulan ini telah berlalu. Pilih bulan semasa atau bulan akan datang.',
+                        'This month has passed. Select the current or upcoming month.'
+                      )}
                 </p>
-                {spendableRemaining < 0 && (
-                  <p className="muted">
-                    Perbelanjaan telah melebihi bajet keperluan + kehendak sebanyak{' '}
-                    {money(Math.abs(spendableRemaining))}.
-                  </p>
-                )}
               </div>
             </section>
 
@@ -2618,15 +3153,12 @@ function App() {
           <section className="budget-page">
             <div className="content-grid">
               <div className="panel">
-                <h3>Add daily expense</h3>
-                <p className="muted">
-                  Semua perbelanjaan termasuk tol TNG direkodkan di sini. Pilih akaun TNG pada "Paid from
-                  account" untuk bayaran tol/eWallet.
-                </p>
+                <h3>{t.expAddTitle}</h3>
+                <p className="muted">{t.expAddSub}</p>
 
                 <div className="quick-add-box">
                   <small className="quick-label">
-                    <Zap size={12} /> Quick-Add (rekod pantas satu klik)
+                    <Zap size={12} /> {t.expQuickTitle}
                   </small>
                   <div className="quick-chips">
                     {QUICK_PRESETS.map(p => (
@@ -2644,7 +3176,7 @@ function App() {
                 </div>
 
                 <form onSubmit={addTx} className="form">
-                  <label>Amount (RM)</label>
+                  <label>{t.incAmountLbl}</label>
                   <input
                     type="number"
                     step="0.01"
@@ -2654,7 +3186,7 @@ function App() {
                     onChange={e => setAmount(e.target.value)}
                     placeholder="0.00"
                   />
-                  <label>Paid from account</label>
+                  <label>{t.expPaidFrom}</label>
                   <select value={expenseAccount} onChange={e => setExpenseAccount(e.target.value)}>
                     {accountRows.map(a => (
                       <option key={a.id} value={a.id}>
@@ -2662,23 +3194,23 @@ function App() {
                       </option>
                     ))}
                   </select>
-                  <label>Category</label>
+                  <label>{t.expCategory}</label>
                   <select value={category} onChange={e => setCategory(e.target.value)}>
                     {effectiveCategories.map(c => (
                       <option key={c.id}>{c.name}</option>
                     ))}
                     <option>Wants</option>
                   </select>
-                  <label>Date</label>
+                  <label>{t.incDateLbl}</label>
                   <input type="date" value={date} onChange={e => setDate(e.target.value)} />
-                  <label>Note</label>
+                  <label>{t.incNoteLbl}</label>
                   <input
                     value={note}
                     onChange={e => setNote(e.target.value)}
-                    placeholder="e.g. lunch, tol PLUS, petrol"
+                    placeholder="e.g. Lunch, PLUS toll, petrol"
                   />
                   <button className="primary" disabled={submitting}>
-                    <Plus size={17} /> {submitting ? 'Saving...' : 'Save expense'}
+                    <Plus size={17} /> {submitting ? '...' : t.expSaveBtn}
                   </button>
                 </form>
               </div>
@@ -2686,14 +3218,16 @@ function App() {
               <div className="panel">
                 <div className="section-head">
                   <div>
-                    <h3>{monthLabel} transactions</h3>
-                    <p className="muted">{tx.length} rekod bulan ini</p>
+                    <h3>
+                      {monthLabel} · {t.expListTitle}
+                    </h3>
+                    <p className="muted">{tx.length} records</p>
                   </div>
                 </div>
                 <div className="transaction-filters">
                   <input
                     aria-label="Search transactions"
-                    placeholder="Search category or note..."
+                    placeholder={t.expSearchPh}
                     value={txSearch}
                     onChange={e => setTxSearch(e.target.value)}
                   />
@@ -2702,7 +3236,7 @@ function App() {
                     value={txCategoryFilter}
                     onChange={e => setTxCategoryFilter(e.target.value)}
                   >
-                    <option value="all">All categories</option>
+                    <option value="all">{t.expAllCats}</option>
                     {[...new Set(tx.map(x => x.category))].sort().map(c => (
                       <option key={c}>{c}</option>
                     ))}
@@ -2741,11 +3275,11 @@ function App() {
                       </div>
                     ))
                 ) : (
-                  <p className="muted empty">Tiada transaksi sepadan dengan carian/filter.</p>
+                  <p className="muted empty">{t.expEmpty}</p>
                 )}
                 {calendarDate && (
                   <button className="text-btn" onClick={() => setCalendarDate('')}>
-                    Clear selected calendar date ×
+                    {msg('Padam pilihan tarikh kalendar ×', 'Clear selected calendar date ×')}
                   </button>
                 )}
               </div>
@@ -2754,8 +3288,8 @@ function App() {
             <div className="panel">
               <div className="section-head">
                 <div>
-                  <h3>Spending calendar</h3>
-                  <p className="muted">Pilih tarikh untuk tapis transaksi hari tersebut.</p>
+                  <h3>{t.expCalTitle}</h3>
+                  <p className="muted">{t.expCalSub}</p>
                 </div>
                 <b>{monthLabel}</b>
               </div>
@@ -2798,91 +3332,30 @@ function App() {
                 })}
               </div>
             </div>
-
-            {editingTx && (
-              <div className="panel edit-transaction">
-                <div className="section-head">
-                  <div>
-                    <h3>Edit transaction</h3>
-                    <p className="muted">Baki akaun akan dilaraskan bersama rekod transaksi.</p>
-                  </div>
-                  <button className="text-btn" onClick={cancelEditTx}>
-                    Cancel ×
-                  </button>
-                </div>
-                <form className="form edit-grid" onSubmit={saveEditTx}>
-                  <label>Amount (RM)</label>
-                  <input
-                    type="number"
-                    min="0.01"
-                    step="0.01"
-                    required
-                    value={editTxForm.amount}
-                    onChange={e => setEditTxForm(f => ({ ...f, amount: e.target.value }))}
-                  />
-                  <label>Category</label>
-                  <select
-                    value={editTxForm.category}
-                    onChange={e => setEditTxForm(f => ({ ...f, category: e.target.value }))}
-                  >
-                    {effectiveCategories.map(c => (
-                      <option key={c.id}>{c.name}</option>
-                    ))}
-                    <option>Wants</option>
-                  </select>
-                  <label>Date</label>
-                  <input
-                    type="date"
-                    required
-                    value={editTxForm.spent_on}
-                    onChange={e => setEditTxForm(f => ({ ...f, spent_on: e.target.value }))}
-                  />
-                  <label>Note</label>
-                  <input
-                    value={editTxForm.note}
-                    onChange={e => setEditTxForm(f => ({ ...f, note: e.target.value }))}
-                  />
-                  <button className="primary" disabled={submitting}>
-                    {submitting ? 'Saving...' : 'Save changes'}
-                  </button>
-                </form>
-              </div>
-            )}
           </section>
         )}
 
         {tab === 'recurring' && (
           <section className="budget-page">
             <div className="stat-grid three-col">
-              <Stat label="Active commitments" value={`${activeRecurring.length} bil`} icon={Repeat} />
-              <Stat
-                label="Due / Overdue now"
-                value={`${dueOrOverdueRecurring.length} bil`}
-                icon={CalendarClock}
-              />
-              <Stat
-                label="Est. monthly commitment"
-                value={money(totalMonthlyCommitmentEst)}
-                icon={Receipt}
-              />
+              <Stat label={t.recActive} value={`${activeRecurring.length}`} icon={Repeat} />
+              <Stat label={t.recDue} value={`${dueOrOverdueRecurring.length}`} icon={CalendarClock} />
+              <Stat label={t.recEst} value={money(totalMonthlyCommitmentEst)} icon={Receipt} />
             </div>
 
             <div className="content-grid">
               <div className="panel">
-                <h3>Add recurring bill</h3>
-                <p className="muted">
-                  Bil aktif yang ditambah di sini akan terus dikira secara automatik ke dalam kategori berkaitan di{' '}
-                  <b>Budget settings</b>.
-                </p>
+                <h3>{t.recAddTitle}</h3>
+                <p className="muted">{t.recAddSub}</p>
                 <form className="form" onSubmit={addRecurringRule}>
-                  <label>Bill / commitment name</label>
+                  <label>{t.recNameLbl}</label>
                   <input
                     required
                     value={recTitle}
                     onChange={e => setRecTitle(e.target.value)}
-                    placeholder="e.g. Bil Telefon, iCloud, Netflix, Coway"
+                    placeholder="e.g. Phone Bill, iCloud, Netflix, Coway"
                   />
-                  <label>Amount (RM)</label>
+                  <label>{t.incAmountLbl}</label>
                   <input
                     type="number"
                     min="0.01"
@@ -2892,27 +3365,27 @@ function App() {
                     onChange={e => setRecAmount(e.target.value)}
                     placeholder="0.00"
                   />
-                  <label>Frequency</label>
+                  <label>{t.recFreqLbl}</label>
                   <select value={recFreq} onChange={e => setRecFreq(e.target.value)}>
-                    <option value="monthly">Monthly (Bulanan)</option>
-                    <option value="weekly">Weekly (Mingguan)</option>
-                    <option value="yearly">Yearly (Tahunan)</option>
+                    <option value="monthly">Monthly</option>
+                    <option value="weekly">Weekly</option>
+                    <option value="yearly">Yearly</option>
                   </select>
-                  <label>Next due date</label>
+                  <label>{t.recNextDueLbl}</label>
                   <input
                     type="date"
                     required
                     value={recDueDate}
                     onChange={e => setRecDueDate(e.target.value)}
                   />
-                  <label>Budget category</label>
+                  <label>{t.recCatLbl}</label>
                   <select value={recCategory} onChange={e => setRecCategory(e.target.value)}>
                     {effectiveCategories.map(c => (
                       <option key={c.id}>{c.name}</option>
                     ))}
                     <option>Wants</option>
                   </select>
-                  <label>Pay from account</label>
+                  <label>{t.recPayFromLbl}</label>
                   <select value={recAccount} onChange={e => setRecAccount(e.target.value)}>
                     {accountRows.map(a => (
                       <option key={a.id} value={a.id}>
@@ -2921,7 +3394,7 @@ function App() {
                     ))}
                   </select>
                   <button className="primary" disabled={submitting}>
-                    <Plus size={17} /> {submitting ? 'Saving...' : 'Save commitment'}
+                    <Plus size={17} /> {submitting ? '...' : t.recSaveBtn}
                   </button>
                 </form>
               </div>
@@ -2929,8 +3402,8 @@ function App() {
               <div className="panel">
                 <div className="section-head">
                   <div>
-                    <h3>Scheduled commitments</h3>
-                    <p className="muted">Klik "Mark as Paid" untuk rekod bayaran & anjak tarikh seterusnya.</p>
+                    <h3>{t.recListTitle}</h3>
+                    <p className="muted">{t.recListSub}</p>
                   </div>
                 </div>
                 {recurring.length ? (
@@ -2960,16 +3433,15 @@ function App() {
                             className="secondary-btn small-btn"
                             disabled={submitting}
                             onClick={() => markRecurringPaid(r)}
-                            title="Rekod bayaran & anjak tarikh seterusnya"
                           >
-                            Mark as Paid
+                            {t.recMarkPaid}
                           </button>
                         )}
                         <button
                           type="button"
                           className="icon-btn"
                           onClick={() => toggleRecurringActive(r)}
-                          title={r.active ? 'Jeda bil ini' : 'Aktifkan semula'}
+                          title="Pause / Resume"
                         >
                           <Settings size={15} />
                         </button>
@@ -2977,7 +3449,7 @@ function App() {
                           type="button"
                           className="icon-btn"
                           onClick={() => removeRecurringRule(r.id)}
-                          title="Delete commitment"
+                          title="Delete"
                         >
                           <Trash2 size={15} />
                         </button>
@@ -2985,7 +3457,7 @@ function App() {
                     );
                   })
                 ) : (
-                  <p className="muted empty">Tiada bil atau komitmen berulang didaftarkan lagi.</p>
+                  <p className="muted empty">{t.recEmpty}</p>
                 )}
               </div>
             </div>
@@ -2996,39 +3468,39 @@ function App() {
           <section className="budget-page">
             <div className="stat-grid three-col">
               <Stat
-                label={`Total in ${savingsAccountsList.length} savings account(s)`}
+                label={t.savTotalAcc(savingsAccountsList.length)}
                 value={money(totalSavingsAccountBalance)}
                 icon={Landmark}
               />
-              <Stat
-                label={`Saved in ${monthLabel}`}
-                value={money(monthlySavingsAchieved)}
-                icon={Vault}
-              />
-              <Stat
-                label="Monthly target (20%)"
-                value={`${money(savingsLimit)} (${savingsProgressPct}%)`}
-                icon={TrendingUp}
-              />
+              <Stat label={t.savThisMonth} value={money(monthlyFlows)} icon={Vault} />
+              <div className="panel stat">
+                <div className="section-head">
+                  <div className="stat-icon">
+                    <TrendingUp size={18} />
+                  </div>
+                  {isSavingsTargetMet && <span className="badge savings-tag">{t.achievedBadge}</span>}
+                </div>
+                <span className="muted">{t.savTarget20}</span>
+                <b>
+                  {money(effectiveSavingsAchieved)} / {money(savingsLimit)} ({savingsProgressPct}%)
+                </b>
+              </div>
             </div>
 
-            {/* TABUNG SASARAN GAYA TABUNG MAYBANK */}
+            {/* GOAL TABUNG (MAYBANK TABUNG STYLE) */}
             <div className="panel">
               <div className="section-head">
                 <div>
-                  <h3>Tabung Sasaran (Goal Tabung)</h3>
-                  <p className="muted">
-                    Cipta tabung khas seperti Kahwin, Bercuti, atau Kecemasan untuk lihat baki diperlukan dan
-                    cadangan simpanan bulanan mengikut tarikh sasaran.
-                  </p>
+                  <h3>{t.goalTitle}</h3>
+                  <p className="muted">{t.goalSub}</p>
                 </div>
-                <span className="badge savings-tag">{savingsGoals.length} TABUNG AKTIF</span>
+                <span className="badge savings-tag">{savingsGoals.length} TABUNG</span>
               </div>
 
               <form className="tabung-form-grid" onSubmit={addSavingsGoal}>
                 <input
                   required
-                  placeholder="Nama tabung (cth. Kahwin / Bercuti)"
+                  placeholder={msg('Nama tabung (cth. Kahwin / Bercuti)', 'Goal name (e.g. Wedding / Vacation)')}
                   value={goalName}
                   onChange={e => setGoalName(e.target.value)}
                 />
@@ -3037,7 +3509,7 @@ function App() {
                   min="1"
                   step="0.01"
                   required
-                  placeholder="Sasaran RM (cth. 15000)"
+                  placeholder={msg('Sasaran RM (cth. 15000)', 'Target RM (e.g. 15000)')}
                   value={goalTarget}
                   onChange={e => setGoalTarget(e.target.value)}
                 />
@@ -3045,19 +3517,19 @@ function App() {
                   type="number"
                   min="0"
                   step="0.01"
-                  placeholder="Simpanan sedia ada (RM)"
+                  placeholder={msg('Simpanan sedia ada (RM)', 'Current saved (RM)')}
                   value={goalInitial}
                   onChange={e => setGoalInitial(e.target.value)}
                 />
                 <input
                   type="date"
                   required
-                  title="Tarikh sasaran"
+                  title="Target date"
                   value={goalDate}
                   onChange={e => setGoalDate(e.target.value)}
                 />
                 <button type="submit" className="primary small-btn" disabled={submitting}>
-                  <Plus size={15} /> Cipta Tabung
+                  <Plus size={15} /> {t.goalCreateBtn}
                 </button>
               </form>
 
@@ -3084,14 +3556,16 @@ function App() {
                             type="button"
                             className="icon-btn"
                             onClick={() => removeSavingsGoal(g.id)}
-                            title="Padam tabung"
+                            title="Delete goal"
                           >
                             <Trash2 size={14} />
                           </button>
                         </div>
 
                         <div className="tabung-meta">
-                          <span>Terkumpul: {money(saved)}</span>
+                          <span>
+                            {t.goalCollected}: {money(saved)}
+                          </span>
                           <b>
                             {money(target)} ({pct}%)
                           </b>
@@ -3102,17 +3576,19 @@ function App() {
                         </div>
 
                         <div className="tabung-meta">
-                          <span>Target: {g.targetDate}</span>
-                          <span>Baki lagi: {money(left)}</span>
+                          <span>
+                            {t.goalTarget}: {g.targetDate}
+                          </span>
+                          <span>
+                            {t.goalLeft}: {money(left)}
+                          </span>
                         </div>
 
                         <small className="muted">
                           {left <= 0 ? (
-                            <span className="green">Tahniah! Sasaran tabung ini telah tercapai.</span>
+                            <span className="green">{t.goalDone}</span>
                           ) : (
-                            <>
-                              Cadangan simpanan: <b>{money(perMonth)} / bulan</b> ({monthsLeft} bulan lagi)
-                            </>
+                            <b>{t.goalSuggest(money(perMonth), monthsLeft)}</b>
                           )}
                         </small>
 
@@ -3121,7 +3597,7 @@ function App() {
                             type="number"
                             min="0.01"
                             step="0.01"
-                            placeholder="+ Tambah simpanan (RM)"
+                            placeholder="+ RM"
                             value={goalAddAmounts[g.id] || ''}
                             onChange={e =>
                               setGoalAddAmounts(prev => ({ ...prev, [g.id]: e.target.value }))
@@ -3133,7 +3609,7 @@ function App() {
                             disabled={submitting}
                             onClick={() => depositToGoal(g.id)}
                           >
-                            + Simpan
+                            {t.goalAddBtn}
                           </button>
                         </div>
                       </div>
@@ -3141,43 +3617,40 @@ function App() {
                   })}
                 </div>
               ) : (
-                <p className="muted empty">
-                  Belum ada Tabung Sasaran dicipta. Isi borang di atas untuk mulakan tabung matlamat pertama anda!
-                </p>
+                <p className="muted empty">{t.goalEmpty}</p>
               )}
             </div>
 
             <div className="panel">
               <div className="section-head">
                 <div>
-                  <h3>Monthly 20% savings progress ({monthLabel})</h3>
-                  <p className="muted">
-                    Pindahan ke mana-mana akaun bertanda <b>Simpanan (20%)</b> dikira secara automatik ke dalam
-                    sasaran bulan ini.
-                  </p>
+                  <h3>
+                    {t.savProgTitle} ({monthLabel})
+                  </h3>
+                  <p className="muted">{t.savProgSub}</p>
                 </div>
                 <b>
-                  {money(monthlySavingsAchieved)} / {money(savingsLimit)}
+                  {money(effectiveSavingsAchieved)} / {money(savingsLimit)}
                 </b>
               </div>
               <div className="progress">
-                <i className="savings-fill" style={{ width: Math.min(100, savingsProgressPct) + '%' }} />
+                <i className="savings-fill" style={{ width: savingsProgressPct + '%' }} />
               </div>
             </div>
 
             <div className="content-grid">
               <div className="panel">
-                <h3>Manual savings entry</h3>
+                <h3>{t.savManTitle}</h3>
                 <p className="muted">
-                  Rekod deposit atau pengeluaran terus pada akaun simpanan utama ({primarySavingsAccount?.name}).
+                  {t.savManSub} ({primarySavingsAccount?.name})
                 </p>
                 <form className="form" onSubmit={addSavingsLedger}>
-                  <label>Entry type</label>
+                  <label>{msg('Jenis rekod', 'Entry type')}</label>
                   <select value={saveType} onChange={e => setSaveType(e.target.value)}>
                     <option value="deposit">Deposit (+)</option>
                     <option value="withdrawal">Withdrawal (−)</option>
                   </select>
-                  <label>Amount (RM)</label>
+                  <label>{t.incAmountLbl}</label>
                   <input
                     type="number"
                     min="0.01"
@@ -3186,21 +3659,23 @@ function App() {
                     onChange={e => setSaveAmount(e.target.value)}
                     required
                   />
-                  <label>Date</label>
+                  <label>{t.incDateLbl}</label>
                   <input type="date" value={date} onChange={e => setDate(e.target.value)} />
-                  <label>Note</label>
+                  <label>{t.incNoteLbl}</label>
                   <input
                     value={note}
                     onChange={e => setNote(e.target.value)}
-                    placeholder="e.g. monthly savings"
+                    placeholder="e.g. Monthly savings"
                   />
                   <button className="primary" disabled={submitting}>
-                    {submitting ? 'Saving...' : 'Save savings entry'}
+                    {submitting ? '...' : t.savSaveBtn}
                   </button>
                 </form>
               </div>
               <div className="panel">
-                <h3>Savings history ({monthLabel})</h3>
+                <h3>
+                  {t.savHistTitle} ({monthLabel})
+                </h3>
                 {savings.length ||
                 monthTransfers.some(
                   t => savingsAccountIds.includes(t.to_account_id) || savingsAccountIds.includes(t.from_account_id)
@@ -3219,14 +3694,14 @@ function App() {
                             <div>
                               <b>{isIn ? 'Auto-tracked Transfer In' : 'Transfer Out'}</b>
                               <small>
-                                {t.transfer_date} · {t.note || 'Pindahan akaun'}
+                                {t.transfer_date} · {t.note || 'Transfer'}
                               </small>
                             </div>
                             <strong className={isIn ? 'green' : 'red'}>
                               {isIn ? '+' : '−'}
                               {money(t.amount)}
                             </strong>
-                            <button className="icon-btn" onClick={() => removeTransfer(t.id)} title="Delete transfer">
+                            <button className="icon-btn" onClick={() => removeTransfer(t.id)} title="Delete">
                               <Trash2 size={15} />
                             </button>
                           </div>
@@ -3244,18 +3719,14 @@ function App() {
                           {x.entry_type === 'deposit' ? '+' : '−'}
                           {money(x.amount)}
                         </strong>
-                        <button
-                          className="icon-btn"
-                          onClick={() => removeSavings(x.id)}
-                          title="Delete savings entry"
-                        >
+                        <button className="icon-btn" onClick={() => removeSavings(x.id)} title="Delete">
                           <Trash2 size={15} />
                         </button>
                       </div>
                     ))}
                   </>
                 ) : (
-                  <p className="muted empty">Tiada rekod simpanan untuk bulan ini.</p>
+                  <p className="muted empty">{t.savEmpty}</p>
                 )}
               </div>
             </div>
@@ -3268,12 +3739,9 @@ function App() {
               <div className="section-head">
                 <div>
                   <h3>
-                    All accounts & tabung ({accountRows.length} / {MAX_ACCOUNTS})
+                    {t.accAllTitle} ({accountRows.length} / {MAX_ACCOUNTS})
                   </h3>
-                  <p className="muted">
-                    Anda boleh tambah sehingga 10 bank, eWallet atau tabung simpanan. Tandakan akaun yang berperanan
-                    sebagai <b>Simpanan (20%)</b> supaya pindahan ke akaun tersebut dikira automatik sebagai simpanan.
-                  </p>
+                  <p className="muted">{t.accAllSub}</p>
                 </div>
                 <b>{money(totalAccountBalance)}</b>
               </div>
@@ -3282,26 +3750,29 @@ function App() {
                 <form className="add-account-grid" onSubmit={addAccount}>
                   <input
                     required
-                    placeholder="Nama bank / tabung (cth. HLB, GXBank, Tabung Kecemasan)"
+                    placeholder={msg(
+                      'Nama bank / tabung (cth. HLB, GXBank, Tabung Kecemasan)',
+                      'Bank / tabung name (e.g. HLB, GXBank, Emergency)'
+                    )}
                     value={newAccName}
                     onChange={e => setNewAccName(e.target.value)}
                   />
                   <select value={newAccType} onChange={e => setNewAccType(e.target.value)}>
-                    <option value="bank">Bank (Perbelanjaan Harian)</option>
-                    <option value="savings_tabung">Bank / Tabung Simpanan (20%)</option>
-                    <option value="ewallet">eWallet (TNG / GrabPay / Mae)</option>
-                    <option value="cash">Tunai / Cash Wallet</option>
+                    <option value="bank">{msg('Bank (Perbelanjaan Harian)', 'Bank (Daily Spending)')}</option>
+                    <option value="savings_tabung">{msg('Bank / Tabung Simpanan (20%)', 'Savings Bank / Tabung (20%)')}</option>
+                    <option value="ewallet">eWallet (TNG / GrabPay / MAE)</option>
+                    <option value="cash">{msg('Tunai / Cash Wallet', 'Cash Wallet')}</option>
                   </select>
                   <input
                     type="number"
                     min="0"
                     step="0.01"
-                    placeholder="Baki awal (RM)"
+                    placeholder={msg('Baki awal (RM)', 'Opening balance (RM)')}
                     value={newAccBalance}
                     onChange={e => setNewAccBalance(e.target.value)}
                   />
                   <button type="submit" className="secondary-btn" disabled={submitting}>
-                    <Plus size={15} /> Tambah Akaun
+                    <Plus size={15} /> {t.accAddBtn}
                   </button>
                 </form>
               )}
@@ -3326,10 +3797,8 @@ function App() {
                         <button
                           type="button"
                           className="icon-btn"
-                          onClick={() =>
-                            editingAccount === a.id ? setEditingAccount(null) : beginEditAccount(a)
-                          }
-                          title="Edit nama, baki & peranan simpanan"
+                          onClick={() => beginEditAccount(a)}
+                          title="Edit"
                         >
                           <Settings size={15} />
                         </button>
@@ -3337,92 +3806,37 @@ function App() {
                           type="button"
                           className="icon-btn"
                           onClick={() => removeAccount(a)}
-                          title="Padam akaun"
+                          title="Delete"
                         >
                           <Trash2 size={14} />
                         </button>
                       </div>
                     </div>
-                    {editingAccount === a.id ? (
-                      <form className="inline-edit-form" onSubmit={e => saveAccountDetails(e, a)}>
-                        <input
-                          type="text"
-                          required
-                          autoFocus
-                          value={editAccountName}
-                          onChange={e => setEditAccountName(e.target.value)}
-                          placeholder="Nama akaun"
-                        />
-                        <input
-                          type="number"
-                          step="0.01"
-                          min="0"
-                          required
-                          value={editAccountBalance}
-                          onChange={e => setEditAccountBalance(e.target.value)}
-                          placeholder="Baki semasa (RM)"
-                        />
-                        <label
-                          style={{
-                            display: 'flex',
-                            alignItems: 'center',
-                            gap: 8,
-                            fontSize: 12,
-                            cursor: 'pointer',
-                            marginTop: 2,
-                          }}
-                        >
-                          <input
-                            type="checkbox"
-                            style={{ width: 'auto' }}
-                            checked={editAccountIsSavings}
-                            onChange={e => setEditAccountIsSavings(e.target.checked)}
-                          />
-                          Jadikan Akaun Simpanan (20%)
-                        </label>
-                        <div className="inline-edit-actions">
-                          <button type="submit" className="primary small-btn" disabled={submitting}>
-                            Simpan
-                          </button>
-                          <button
-                            type="button"
-                            className="secondary-btn small-btn"
-                            onClick={() => setEditingAccount(null)}
-                          >
-                            Batal
-                          </button>
-                        </div>
-                      </form>
-                    ) : (
-                      <>
-                        <span className="muted">{a.name}</span>
-                        <b>{money(a.balance)}</b>
-                        <div className="section-head" style={{ marginTop: 4 }}>
-                          <small className="muted">Opening: {money(a.opening_balance)}</small>
-                          <button
-                            type="button"
-                            className="text-btn"
-                            style={{ fontSize: 11 }}
-                            onClick={() => toggleSavingsAccountFlag(a.id)}
-                          >
-                            {a.isSavings ? '✓ Akaun Simpanan' : '+ Tandai Simpanan'}
-                          </button>
-                        </div>
-                      </>
-                    )}
+                    <span className="muted">{a.name}</span>
+                    <b>{money(a.balance)}</b>
+                    <div className="section-head" style={{ marginTop: 4 }}>
+                      <small className="muted">Opening: {money(a.opening_balance)}</small>
+                      <button
+                        type="button"
+                        className="text-btn"
+                        style={{ fontSize: 11 }}
+                        onClick={() => toggleSavingsAccountFlag(a.id)}
+                      >
+                        {a.isSavings
+                          ? msg('✓ Akaun Simpanan', '✓ Savings Acc')
+                          : msg('+ Tandai Simpanan', '+ Set Savings')}
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
             </div>
 
             <div className="panel">
-              <h3>Transfer between accounts (termasuk Top-up TNG & Pindahan ke Tabung)</h3>
-              <p className="muted">
-                Pindahan hanya mengubah baki antara akaun (tidak dikira sebagai belanja). Pindahan ke akaun bertanda{' '}
-                <b>Simpanan (20%)</b> akan terus dikira memenuhi sasaran simpanan 20%.
-              </p>
+              <h3>{t.accTransferTitle}</h3>
+              <p className="muted">{t.accTransferSub}</p>
               <form className="form" onSubmit={makeTransfer}>
-                <label>From account</label>
+                <label>{t.accFrom}</label>
                 <select value={fromAccount} onChange={e => setFromAccount(e.target.value)}>
                   {accountRows.map(a => (
                     <option key={a.id} value={a.id}>
@@ -3430,15 +3844,15 @@ function App() {
                     </option>
                   ))}
                 </select>
-                <label>To account</label>
+                <label>{t.accTo}</label>
                 <select value={toAccount} onChange={e => setToAccount(e.target.value)}>
                   {accountRows.map(a => (
                     <option key={a.id} value={a.id}>
-                      {a.name} {a.isSavings ? '(Simpanan 20%)' : ''}
+                      {a.name} {a.isSavings ? '(Savings 20%)' : ''}
                     </option>
                   ))}
                 </select>
-                <label>Amount (RM)</label>
+                <label>{t.incAmountLbl}</label>
                 <input
                   type="number"
                   min="0.01"
@@ -3447,22 +3861,24 @@ function App() {
                   value={transferAmount}
                   onChange={e => setTransferAmount(e.target.value)}
                 />
-                <label>Date</label>
+                <label>{t.incDateLbl}</label>
                 <input type="date" value={date} onChange={e => setDate(e.target.value)} />
-                <label>Note</label>
+                <label>{t.incNoteLbl}</label>
                 <input
                   value={transferNote}
                   onChange={e => setTransferNote(e.target.value)}
-                  placeholder="e.g. Top-up TNG / Simpanan bulan ini"
+                  placeholder="e.g. Top-up TNG / Monthly savings"
                 />
                 <button className="primary" disabled={submitting}>
-                  <ArrowLeftRight size={17} /> {submitting ? 'Processing...' : 'Confirm transfer'}
+                  <ArrowLeftRight size={17} /> {submitting ? '...' : t.accConfirmTrf}
                 </button>
               </form>
             </div>
 
             <div className="panel">
-              <h3>Transfers · {monthLabel}</h3>
+              <h3>
+                {t.accTrfHist} · {monthLabel}
+              </h3>
               {monthTransfers.length ? (
                 monthTransfers.map(t => (
                   <div className="recent" key={t.id}>
@@ -3476,22 +3892,21 @@ function App() {
                       </small>
                     </div>
                     <strong>{money(t.amount)}</strong>
-                    <button className="icon-btn" onClick={() => removeTransfer(t.id)} title="Delete transfer">
+                    <button className="icon-btn" onClick={() => removeTransfer(t.id)} title="Delete">
                       <Trash2 size={15} />
                     </button>
                   </div>
                 ))
               ) : (
-                <p className="muted empty">No transfers for this month.</p>
+                <p className="muted empty">{msg('Tiada pindahan pada bulan ini.', 'No transfers for this month.')}</p>
               )}
             </div>
 
             <div className="panel">
-              <h3>Account activity · {monthLabel}</h3>
-              <p className="muted">
-                Semua aktiviti akaun termasuk pendapatan, perbelanjaan, eWallet, Cash dan pindahan. Padam rekod
-                di sini untuk membatalkan kesannya pada baki.
-              </p>
+              <h3>
+                {t.accActHist} · {monthLabel}
+              </h3>
+              <p className="muted">{t.accActSub}</p>
               {accountEntries.filter(x => x.entry_date?.startsWith(month)).length ? (
                 accountEntries
                   .filter(x => x.entry_date?.startsWith(month))
@@ -3515,14 +3930,14 @@ function App() {
                       <button
                         className="icon-btn"
                         onClick={() => removeAccountEntry(x)}
-                        title="Delete account activity"
+                        title="Delete"
                       >
                         <Trash2 size={15} />
                       </button>
                     </div>
                   ))
               ) : (
-                <p className="muted empty">No account activity for this month.</p>
+                <p className="muted empty">{msg('Tiada aktiviti akaun pada bulan ini.', 'No account activity for this month.')}</p>
               )}
             </div>
           </section>
@@ -3531,28 +3946,31 @@ function App() {
         {tab === 'report' && (
           <section className="budget-page">
             <div className="stat-grid three-col">
-              <Stat label={`Spent (${monthLabel})`} value={money(spent)} icon={Receipt} />
+              <Stat label={`${t.repSpent} (${monthLabel})`} value={money(spent)} icon={Receipt} />
               <Stat
-                label="Vs previous month"
+                label={t.repVsPrev}
                 value={
                   prevStats.spent === 0
-                    ? 'Tiada rekod lepas'
+                    ? msg('Tiada rekod lepas', 'No prior data')
                     : `${spentDiff >= 0 ? '+' : '−'}${money(Math.abs(spentDiff))} (${
                         spentDiffPct >= 0 ? '+' : ''
                       }${spentDiffPct}%)`
                 }
                 icon={TrendingUp}
               />
-              <Stat label="Needs budget left" value={money(remaining)} icon={Wallet} />
+              <Stat label={t.repNeedsLeft} value={money(remaining)} icon={Wallet} />
             </div>
 
             <div className="panel report">
               <div className="section-head">
                 <div>
-                  <h3>{monthLabel} spending report</h3>
+                  <h3>
+                    {monthLabel} · {t.repTitle}
+                  </h3>
                   <p className="muted">
-                    Perbandingan bulan lalu: {money(prevStats.spent)} dibelanjakan ·{' '}
-                    {money(prevStats.income)} pendapatan diterima.
+                    {msg('Perbandingan bulan lalu:', 'Previous month:')}{' '}
+                    {money(prevStats.spent)} {msg('dibelanjakan', 'spent')} · {money(prevStats.income)}{' '}
+                    {msg('pendapatan diterima', 'income received')}.
                   </p>
                 </div>
                 <button type="button" className="secondary-btn" onClick={exportMonthlyCSV}>
@@ -3571,7 +3989,7 @@ function App() {
                   </BarChart>
                 </ResponsiveContainer>
               </div>
-              <h3>Daily spending</h3>
+              <h3>{t.repDailyTitle}</h3>
               <div className="chart">
                 <ResponsiveContainer width="100%" height="220">
                   <AreaChart data={daily}>
@@ -3589,7 +4007,7 @@ function App() {
                 </ResponsiveContainer>
               </div>
               <div className="report-total">
-                <span>Needs budget remaining</span>
+                <span>{t.repNeedsLeft}</span>
                 <b>{money(remaining)}</b>
               </div>
             </div>
@@ -3597,7 +4015,11 @@ function App() {
         )}
 
         <footer>
-          My Budget Tracker · {monthLabel} · Your records are stored in your own Supabase account.
+          My Budget Tracker · {monthLabel} ·{' '}
+          {msg(
+            'Rekod anda disimpan dengan selamat dalam akaun Supabase sendiri.',
+            'Your records are stored securely in your own Supabase account.'
+          )}
         </footer>
       </main>
     </div>

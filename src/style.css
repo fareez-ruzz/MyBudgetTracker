@@ -1,56 +1,65 @@
 @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
 
 :root {
-  /* NIGHT LIQUID GLASS (DEFAULT) */
-  --bg-base: #060b19;
+  /* IPHONE LIQUID GLASS — NIGHT MODE */
+  --bg-base: #050814;
   --bg-gradient:
-    radial-gradient(circle at 12% 18%, rgba(99, 102, 241, 0.24) 0%, transparent 42%),
-    radial-gradient(circle at 88% 14%, rgba(16, 185, 129, 0.16) 0%, transparent 40%),
-    radial-gradient(circle at 75% 85%, rgba(139, 92, 246, 0.18) 0%, transparent 45%),
-    linear-gradient(145deg, #050914 0%, #0b132b 55%, #070d1f 100%);
-  --glass-bg: rgba(17, 25, 48, 0.56);
-  --glass-bg-strong: rgba(15, 23, 44, 0.78);
-  --glass-bg-subtle: rgba(255, 255, 255, 0.04);
-  --glass-border: rgba(255, 255, 255, 0.12);
-  --glass-border-highlight: rgba(255, 255, 255, 0.22);
-  --glass-shadow: 0 18px 42px -12px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.14);
-  --text-main: #f1f5ff;
+    radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.32) 0%, transparent 42%),
+    radial-gradient(circle at 85% 12%, rgba(16, 185, 129, 0.22) 0%, transparent 40%),
+    radial-gradient(circle at 75% 85%, rgba(56, 189, 248, 0.22) 0%, transparent 45%),
+    radial-gradient(circle at 20% 85%, rgba(168, 85, 247, 0.2) 0%, transparent 42%),
+    linear-gradient(145deg, #040711 0%, #0b132b 52%, #060b19 100%);
+  --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.035) 100%);
+  --glass-bg-strong: linear-gradient(145deg, rgba(24, 34, 64, 0.84) 0%, rgba(13, 20, 40, 0.92) 100%);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.055);
+  --glass-border: rgba(255, 255, 255, 0.16);
+  --glass-border-highlight: rgba(255, 255, 255, 0.34);
+  --glass-shadow:
+    0 20px 44px -12px rgba(0, 0, 0, 0.6),
+    inset 0 1px 1px rgba(255, 255, 255, 0.28),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06);
+  --glass-blur: blur(28px) saturate(185%);
+  --text-main: #f8fafc;
   --text-muted: #94a3b8;
-  --text-eyebrow: #8ea0ff;
+  --text-eyebrow: #93a5ff;
   --accent: #7c8cff;
   --accent-hover: #93a1ff;
   --accent-text: #060b19;
-  --accent-soft: rgba(124, 140, 255, 0.16);
-  --input-bg: rgba(8, 13, 28, 0.65);
-  --input-border: rgba(255, 255, 255, 0.14);
-  --track-bg: rgba(255, 255, 255, 0.08);
+  --accent-soft: rgba(124, 140, 255, 0.18);
+  --input-bg: rgba(7, 11, 24, 0.55);
+  --input-border: rgba(255, 255, 255, 0.18);
+  --track-bg: rgba(255, 255, 255, 0.1);
   --green: #34d399;
   --red: #fb7185;
 }
 
 [data-theme='light'] {
-  /* DAYLIGHT LIQUID GLASS */
-  --bg-base: #eef4fc;
+  /* IPHONE LIQUID GLASS — DAYLIGHT MODE */
+  --bg-base: #eaf2fd;
   --bg-gradient:
-    radial-gradient(circle at 12% 15%, rgba(99, 102, 241, 0.18) 0%, transparent 45%),
-    radial-gradient(circle at 86% 18%, rgba(52, 211, 153, 0.2) 0%, transparent 44%),
-    radial-gradient(circle at 50% 90%, rgba(56, 189, 248, 0.18) 0%, transparent 48%),
-    linear-gradient(135deg, #e8f0fe 0%, #f4f8ff 50%, #e6f4f1 100%);
-  --glass-bg: rgba(255, 255, 255, 0.66);
-  --glass-bg-strong: rgba(255, 255, 255, 0.85);
-  --glass-bg-subtle: rgba(255, 255, 255, 0.48);
-  --glass-border: rgba(255, 255, 255, 0.85);
-  --glass-border-highlight: rgba(99, 102, 241, 0.28);
-  --glass-shadow: 0 16px 36px -12px rgba(30, 58, 138, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+    radial-gradient(circle at 14% 14%, rgba(99, 102, 241, 0.24) 0%, transparent 45%),
+    radial-gradient(circle at 86% 16%, rgba(52, 211, 153, 0.25) 0%, transparent 44%),
+    radial-gradient(circle at 50% 88%, rgba(56, 189, 248, 0.24) 0%, transparent 48%),
+    linear-gradient(135deg, #e4eeff 0%, #f4f8ff 50%, #e4f5f0 100%);
+  --glass-bg: linear-gradient(145deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.42) 100%);
+  --glass-bg-strong: linear-gradient(145deg, rgba(255, 255, 255, 0.92) 0%, rgba(248, 250, 255, 0.84) 100%);
+  --glass-bg-subtle: rgba(255, 255, 255, 0.52);
+  --glass-border: rgba(255, 255, 255, 0.92);
+  --glass-border-highlight: rgba(99, 102, 241, 0.34);
+  --glass-shadow:
+    0 18px 38px -12px rgba(30, 58, 138, 0.14),
+    inset 0 1.5px 1px rgba(255, 255, 255, 1),
+    inset 0 -1px 1px rgba(148, 163, 184, 0.18);
+  --glass-blur: blur(28px) saturate(195%);
   --text-main: #0f172a;
   --text-muted: #475569;
   --text-eyebrow: #4f46e5;
   --accent: #4f46e5;
   --accent-hover: #4338ca;
   --accent-text: #ffffff;
-  --accent-soft: rgba(79, 70, 229, 0.11);
-  --input-bg: rgba(255, 255, 255, 0.78);
-  --input-border: rgba(148, 163, 184, 0.35);
+  --accent-soft: rgba(79, 70, 229, 0.12);
+  --input-bg: rgba(255, 255, 255, 0.72);
+  --input-border: rgba(148, 163, 184, 0.42);
   --track-bg: rgba(15, 23, 42, 0.08);
   --green: #059669;
   --red: #e11d48;
@@ -62,8 +71,19 @@
   padding: 0;
 }
 
+/* REMOVE NUMBER INPUT SPINNERS (UP/DOWN ARROWS) */
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+
 body {
-  font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Plus Jakarta Sans', sans-serif;
   background-color: var(--bg-base);
   background-image: var(--bg-gradient);
   background-attachment: fixed;
@@ -86,6 +106,39 @@ button {
   color: inherit;
 }
 
+/* UNIFIED LIQUID GLASS INPUTS & SELECTS */
+input:not([type='checkbox']),
+select {
+  width: 100%;
+  background: var(--input-bg);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid var(--input-border);
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
+  color: var(--text-main);
+  border-radius: 14px;
+  padding: 11px 14px;
+  font-size: 13.5px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+}
+
+select option {
+  background-color: #0f172a;
+  color: #f8fafc;
+}
+
+[data-theme='light'] select option {
+  background-color: #ffffff;
+  color: #0f172a;
+}
+
+input:not([type='checkbox']):focus,
+select:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
 /* --- AUTH SCREEN --- */
 .auth-wrap {
   min-height: 100vh;
@@ -98,11 +151,11 @@ button {
   width: 100%;
   max-width: 430px;
   background: var(--glass-bg-strong);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
-  border-radius: 26px;
+  border-radius: 30px;
   padding: 32px;
 }
 
@@ -122,12 +175,12 @@ button {
 .logo {
   width: 44px;
   height: 44px;
-  border-radius: 14px;
+  border-radius: 15px;
   display: grid;
   place-items: center;
   background: linear-gradient(135deg, var(--accent), #34d399);
   color: #ffffff;
-  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.35);
+  box-shadow: 0 8px 20px rgba(99, 102, 241, 0.38), inset 0 1px 1px rgba(255, 255, 255, 0.5);
 }
 
 .eyebrow {
@@ -159,42 +212,6 @@ button {
   margin: 14px 0 6px;
 }
 
-.auth-card input,
-.form input,
-.form select,
-.budget-input-grid input,
-.category-edit-row input,
-.category-edit-row select,
-.add-category input,
-.add-category select,
-.transaction-filters input,
-.transaction-filters select {
-  width: 100%;
-  background: var(--input-bg);
-  backdrop-filter: blur(10px);
-  border: 1px solid var(--input-border);
-  color: var(--text-main);
-  border-radius: 12px;
-  padding: 11px 14px;
-  font-size: 13.5px;
-  outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
-}
-
-.auth-card input:focus,
-.form input:focus,
-.form select:focus,
-.budget-input-grid input:focus,
-.category-edit-row input:focus,
-.category-edit-row select:focus,
-.add-category input:focus,
-.add-category select:focus,
-.transaction-filters input:focus,
-.transaction-filters select:focus {
-  border-color: var(--accent);
-  box-shadow: 0 0 0 3px var(--accent-soft);
-}
-
 .auth-actions {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -204,18 +221,18 @@ button {
 
 .auth-actions button,
 .primary {
-  background: var(--accent);
-  color: var(--accent-text);
+  background: linear-gradient(135deg, var(--accent), #6366f1);
+  color: #ffffff;
   font-weight: 700;
   font-size: 13px;
   padding: 12px 16px;
-  border-radius: 13px;
+  border-radius: 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
   transition: transform 0.15s, background 0.2s, box-shadow 0.2s;
-  box-shadow: 0 6px 18px -4px rgba(99, 102, 241, 0.45);
+  box-shadow: 0 8px 22px -4px rgba(99, 102, 241, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.4);
 }
 
 .auth-actions button:hover:not(:disabled),
@@ -227,17 +244,18 @@ button {
 .auth-actions button.secondary,
 .secondary-btn {
   background: var(--glass-bg-subtle);
+  backdrop-filter: blur(12px);
   border: 1px solid var(--glass-border-highlight);
   color: var(--text-main);
   font-weight: 600;
   font-size: 12.5px;
   padding: 10px 14px;
-  border-radius: 12px;
+  border-radius: 14px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 6px;
-  box-shadow: none;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
   transition: all 0.18s;
 }
 
@@ -272,11 +290,11 @@ button:disabled {
 /* --- LIQUID GLASS SIDEBAR --- */
 .sidebar {
   background: var(--glass-bg);
-  backdrop-filter: blur(22px);
-  -webkit-backdrop-filter: blur(22px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
-  border-radius: 26px;
+  border-radius: 28px;
   padding: 22px 16px;
   display: flex;
   flex-direction: column;
@@ -320,7 +338,7 @@ button:disabled {
   align-items: center;
   gap: 11px;
   padding: 11px 14px;
-  border-radius: 14px;
+  border-radius: 15px;
   font-size: 13.5px;
   font-weight: 600;
   color: var(--text-muted);
@@ -334,9 +352,9 @@ button:disabled {
 }
 
 .sidebar nav button.active {
-  background: var(--accent);
-  color: var(--accent-text);
-  box-shadow: 0 8px 20px -6px rgba(99, 102, 241, 0.55);
+  background: linear-gradient(135deg, var(--accent), #6366f1);
+  color: #ffffff;
+  box-shadow: 0 8px 20px -6px rgba(99, 102, 241, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.4);
 }
 
 .side-bottom {
@@ -356,7 +374,7 @@ button:disabled {
   background: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border);
   padding: 9px 12px;
-  border-radius: 12px;
+  border-radius: 14px;
 }
 
 .logout {
@@ -367,12 +385,12 @@ button:disabled {
   font-weight: 600;
   color: var(--red);
   padding: 9px 12px;
-  border-radius: 12px;
+  border-radius: 14px;
   transition: background 0.15s;
 }
 
 .logout:hover {
-  background: rgba(244, 63, 94, 0.12);
+  background: rgba(244, 63, 94, 0.14);
 }
 
 /* --- MAIN CONTENT & HEADER --- */
@@ -405,17 +423,18 @@ header h1 {
   gap: 8px;
   margin-top: 10px;
   background: var(--glass-bg);
-  backdrop-filter: blur(16px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
   padding: 6px 10px;
-  border-radius: 14px;
+  border-radius: 16px;
   box-shadow: var(--glass-shadow);
 }
 
 .month-control button {
   width: 28px;
   height: 28px;
-  border-radius: 8px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
   background: var(--glass-bg-subtle);
@@ -436,9 +455,11 @@ header h1 {
 .month-control input[type='month'] {
   background: transparent;
   border: none;
+  box-shadow: none;
   color: var(--text-muted);
   font-size: 12px;
-  outline: none;
+  padding: 2px 4px;
+  width: auto;
   cursor: pointer;
 }
 
@@ -456,10 +477,11 @@ header h1 {
   align-items: center;
   gap: 7px;
   background: var(--glass-bg);
-  backdrop-filter: blur(16px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
-  padding: 8px 14px;
+  padding: 9px 15px;
   border-radius: 999px;
   font-size: 12px;
   font-weight: 700;
@@ -470,7 +492,7 @@ header h1 {
 .theme-toggle:hover,
 .lang-toggle:hover,
 .user-pill-btn:hover {
-  border-color: var(--accent);
+  border-color: var(--glass-border-highlight);
   transform: translateY(-1px);
 }
 
@@ -479,6 +501,7 @@ header h1 {
   align-items: center;
   gap: 6px;
   background: var(--glass-bg-strong);
+  backdrop-filter: var(--glass-blur);
   border: 1px solid var(--accent);
   padding: 5px 8px;
   border-radius: 999px;
@@ -487,19 +510,19 @@ header h1 {
 .username-popover input {
   background: transparent;
   border: none;
+  box-shadow: none;
   color: var(--text-main);
   font-size: 12px;
   font-weight: 600;
   width: 120px;
   padding: 3px 6px;
-  outline: none;
 }
 
 .mobile-logout {
   display: none;
   align-items: center;
   gap: 6px;
-  background: rgba(244, 63, 94, 0.14);
+  background: rgba(244, 63, 94, 0.16);
   color: var(--red);
   padding: 8px 12px;
   border-radius: 999px;
@@ -507,44 +530,98 @@ header h1 {
   font-weight: 700;
 }
 
-/* --- WELCOME POPUP --- */
-.welcome-overlay {
+/* --- FLOATING LIQUID GLASS TOAST POPUP (DYNAMIC ISLAND STYLE) --- */
+.toast-container {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 200;
+  max-width: 390px;
+  width: calc(100% - 48px);
+  animation: slideToast 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.toast-glass {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  border: 1px solid var(--glass-border-highlight);
+  box-shadow: 0 24px 48px -12px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  border-radius: 22px;
+  padding: 14px 16px;
+  color: var(--text-main);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.45;
+  cursor: pointer;
+}
+
+.toast-icon {
+  width: 34px;
+  height: 34px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  background: rgba(52, 211, 153, 0.18);
+  color: var(--green);
+}
+
+@keyframes slideToast {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* --- CENTER MODALS (WELCOME POPUP & EDIT MODALS) --- */
+.modal-overlay {
   position: fixed;
   inset: 0;
-  z-index: 120;
+  z-index: 150;
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(4, 8, 20, 0.58);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
-  animation: fadeIn 0.25s ease;
+  background: rgba(4, 8, 20, 0.56);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  animation: fadeIn 0.22s ease;
+}
+
+.glass-modal {
+  width: 100%;
+  max-width: 450px;
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(32px) saturate(200%);
+  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  border: 1px solid var(--glass-border-highlight);
+  box-shadow: var(--glass-shadow);
+  border-radius: 28px;
+  padding: 26px;
+  animation: popUp 0.26s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .welcome-modal {
-  width: 100%;
-  max-width: 440px;
-  background: var(--glass-bg-strong);
-  backdrop-filter: blur(26px);
-  -webkit-backdrop-filter: blur(26px);
-  border: 1px solid var(--glass-border-highlight);
-  box-shadow: var(--glass-shadow);
-  border-radius: 26px;
-  padding: 28px;
   text-align: center;
-  animation: popUp 0.28s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .welcome-badge {
-  width: 54px;
-  height: 54px;
+  width: 56px;
+  height: 56px;
   margin: 0 auto 14px;
   border-radius: 18px;
   display: grid;
   place-items: center;
   background: linear-gradient(135deg, var(--accent), #34d399);
   color: #ffffff;
-  box-shadow: 0 10px 24px rgba(99, 102, 241, 0.35);
+  box-shadow: 0 12px 26px rgba(99, 102, 241, 0.4), inset 0 1px 1px rgba(255, 255, 255, 0.55);
 }
 
 .welcome-modal h2 {
@@ -556,11 +633,11 @@ header h1 {
 .welcome-summary {
   margin: 16px 0 20px;
   padding: 14px 16px;
-  border-radius: 16px;
+  border-radius: 18px;
   background: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border);
   font-size: 13px;
-  line-height: 1.6;
+  line-height: 1.65;
   color: var(--text-main);
   text-align: left;
 }
@@ -571,19 +648,19 @@ header h1 {
 }
 
 @keyframes popUp {
-  from { opacity: 0; transform: scale(0.94) translateY(8px); }
+  from { opacity: 0; transform: scale(0.94) translateY(10px); }
   to { opacity: 1; transform: scale(1) translateY(0); }
 }
 
 /* --- LIQUID GLASS PANELS & CARDS --- */
 .panel {
   background: var(--glass-bg);
-  backdrop-filter: blur(20px);
-  -webkit-backdrop-filter: blur(20px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border);
   box-shadow: var(--glass-shadow);
-  border-radius: 22px;
-  padding: 20px;
+  border-radius: 24px;
+  padding: 22px;
   transition: transform 0.2s ease, border-color 0.2s ease;
 }
 
@@ -614,7 +691,7 @@ header h1 {
 
 .main-balance {
   background:
-    linear-gradient(135deg, rgba(124, 140, 255, 0.18), rgba(52, 211, 153, 0.08)),
+    linear-gradient(135deg, rgba(124, 140, 255, 0.22), rgba(52, 211, 153, 0.1)),
     var(--glass-bg);
 }
 
@@ -634,15 +711,15 @@ header h1 {
   letter-spacing: 1px;
   padding: 4px 10px;
   border-radius: 999px;
-  background: rgba(52, 211, 153, 0.16);
+  background: rgba(52, 211, 153, 0.18);
   color: var(--green);
-  border: 1px solid rgba(52, 211, 153, 0.35);
+  border: 1px solid rgba(52, 211, 153, 0.4);
 }
 
 .status.unsaved {
-  background: rgba(251, 191, 36, 0.16);
+  background: rgba(251, 191, 36, 0.18);
   color: #f59e0b;
-  border-color: rgba(245, 158, 11, 0.35);
+  border-color: rgba(245, 158, 11, 0.4);
 }
 
 /* --- PROGRESS BARS --- */
@@ -714,7 +791,7 @@ header h1 {
 .stat-icon {
   width: 36px;
   height: 36px;
-  border-radius: 11px;
+  border-radius: 12px;
   display: grid;
   place-items: center;
   background: var(--accent-soft);
@@ -722,7 +799,7 @@ header h1 {
   margin-bottom: 4px;
 }
 
-/* --- ALERTS & NOTICES --- */
+/* --- ALERTS --- */
 .notice {
   background: var(--accent-soft);
   border: 1px solid var(--accent);
@@ -734,25 +811,17 @@ header h1 {
   margin-top: 12px;
 }
 
-.notice.banner {
-  margin-top: 0;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  cursor: pointer;
-  backdrop-filter: blur(16px);
-}
-
 .alert {
   display: flex;
   align-items: flex-start;
   gap: 12px;
   background: var(--glass-bg);
-  backdrop-filter: blur(18px);
+  backdrop-filter: var(--glass-blur);
+  -webkit-backdrop-filter: var(--glass-blur);
   border: 1px solid var(--glass-border-highlight);
   box-shadow: var(--glass-shadow);
   padding: 14px 18px;
-  border-radius: 18px;
+  border-radius: 20px;
 }
 
 .alert svg {
@@ -867,7 +936,7 @@ header h1 {
 .icon-btn {
   width: 30px;
   height: 30px;
-  border-radius: 9px;
+  border-radius: 10px;
   display: grid;
   place-items: center;
   color: var(--text-muted);
@@ -903,7 +972,7 @@ header h1 {
 .split-cards > div {
   background: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border);
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 12px 14px;
 }
 
@@ -935,7 +1004,7 @@ header h1 {
   background: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border);
   padding: 12px 14px;
-  border-radius: 14px;
+  border-radius: 16px;
 }
 
 .category-edit-name b {
@@ -976,7 +1045,7 @@ header h1 {
 .tabung-card {
   background: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border-highlight);
-  border-radius: 18px;
+  border-radius: 20px;
   padding: 16px;
   display: flex;
   flex-direction: column;
@@ -998,13 +1067,8 @@ header h1 {
 }
 
 .tabung-deposit-row input {
-  background: var(--input-bg);
-  border: 1px solid var(--input-border);
-  color: var(--text-main);
-  border-radius: 10px;
-  padding: 7px 10px;
+  padding: 8px 12px;
   font-size: 12.5px;
-  outline: none;
 }
 
 .error-box {
@@ -1012,7 +1076,7 @@ header h1 {
   border: 1px solid rgba(244, 63, 94, 0.4);
   color: var(--red);
   padding: 11px 14px;
-  border-radius: 12px;
+  border-radius: 14px;
   font-size: 12.5px;
   font-weight: 600;
   margin-top: 12px;
@@ -1056,7 +1120,7 @@ header h1 {
 
 .calendar-day {
   min-height: 54px;
-  border-radius: 12px;
+  border-radius: 14px;
   background: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border);
   padding: 6px;
@@ -1084,15 +1148,15 @@ header h1 {
 
 .calendar-day.selected {
   background: var(--accent);
-  color: var(--accent-text);
+  color: #ffffff;
   border-color: var(--accent);
 }
 
 .calendar-day.selected small {
-  color: var(--accent-text);
+  color: #ffffff;
 }
 
-/* --- INLINE EDIT ACCOUNT & QUICK ADD --- */
+/* --- ACCOUNT CARDS & QUICK ADD --- */
 .account-card-top {
   display: flex;
   justify-content: space-between;
@@ -1105,45 +1169,16 @@ header h1 {
   gap: 5px;
 }
 
-.inline-edit-form {
-  display: grid;
-  gap: 8px;
-  margin-top: 6px;
-}
-
-.inline-edit-form input,
-.inline-edit-form select {
-  width: 100%;
-  border: 1px solid var(--input-border);
-  background: var(--input-bg);
-  color: var(--text-main);
-  border-radius: 10px;
-  padding: 8px 10px;
-  font-size: 13px;
-  outline: none;
-}
-
-.inline-edit-form input:focus,
-.inline-edit-form select:focus {
-  border-color: var(--accent);
-}
-
-.inline-edit-actions {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 6px;
-}
-
 .small-btn {
-  padding: 7px 10px !important;
-  font-size: 11px !important;
+  padding: 8px 12px !important;
+  font-size: 11.5px !important;
   margin-top: 0 !important;
 }
 
 .quick-add-box {
   background: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border-highlight);
-  border-radius: 14px;
+  border-radius: 16px;
   padding: 12px;
   margin-top: 14px;
 }
@@ -1177,7 +1212,7 @@ header h1 {
 
 .chip-btn:hover:not(:disabled) {
   background: var(--accent);
-  color: var(--accent-text);
+  color: #ffffff;
   border-color: var(--accent);
   transform: translateY(-1px);
 }
@@ -1209,22 +1244,22 @@ header h1 {
 
 .badge.received,
 .badge.savings-tag {
-  background: rgba(52, 211, 153, 0.16);
+  background: rgba(52, 211, 153, 0.18);
   color: var(--green);
-  border-color: rgba(52, 211, 153, 0.38);
+  border-color: rgba(52, 211, 153, 0.4);
 }
 
 .badge.expected,
 .badge.due {
-  background: rgba(245, 158, 11, 0.16);
+  background: rgba(245, 158, 11, 0.18);
   color: #f59e0b;
-  border-color: rgba(245, 158, 11, 0.38);
+  border-color: rgba(245, 158, 11, 0.4);
 }
 
 .badge.overdue {
-  background: rgba(244, 63, 94, 0.16);
+  background: rgba(244, 63, 94, 0.18);
   color: var(--red);
-  border-color: rgba(244, 63, 94, 0.38);
+  border-color: rgba(244, 63, 94, 0.4);
 }
 
 .badge.upcoming,
@@ -1241,7 +1276,7 @@ header h1 {
   gap: 12px;
   background: var(--glass-bg-subtle);
   border: 1px solid var(--glass-border-highlight);
-  border-radius: 12px;
+  border-radius: 14px;
   padding: 11px 14px;
   margin-top: 14px;
   font-size: 12.5px;
@@ -1278,7 +1313,13 @@ footer {
 @media (max-width: 860px) {
   .app {
     grid-template-columns: 1fr;
-    padding: 12px 12px 84px;
+    padding: 12px 12px 88px;
+  }
+
+  .toast-container {
+    bottom: 84px;
+    right: 12px;
+    width: calc(100% - 24px);
   }
 
   .sidebar {
@@ -1290,7 +1331,7 @@ footer {
     height: auto;
     z-index: 50;
     padding: 8px;
-    border-radius: 20px;
+    border-radius: 22px;
     background: var(--glass-bg-strong);
   }
 
