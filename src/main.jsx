@@ -1016,6 +1016,13 @@ function App() {
   const [topUpDebtObj, setTopUpDebtObj] = useState(null);
   const [debtTopUpAmount, setDebtTopUpAmount] = useState('');
   const [debtTopUpDueDate, setDebtTopUpDueDate] = useState('');
+  const [editingDebtObj, setEditingDebtObj] = useState(null);
+  const [editDebtForm, setEditDebtForm] = useState({
+    party_name: '',
+    title: '',
+    principal: '',
+    due_date: '',
+  });
 
   // Manual savings form
   const [saveType, setSaveType] = useState('deposit');
@@ -2063,6 +2070,109 @@ function App() {
   }
 
   async function submitDebtTopUp(e) {
+    function beginEditDebt(debt) {
+    setEditingDebtObj(debt);
+    setEditDebtForm({
+      party_name: debt.party_name || '',
+      title: debt.title || '',
+      principal: String(debt.principal ?? ''),
+      due_date: debt.due_date || '',
+    });
+  }
+
+  async function saveEditDebt(e) {
+    e.preventDefault();
+    if (submitting || !editingDebtObj) return;
+    const party = editDebtForm.party_name.trim();
+    const title = editDebtForm.title.trim();
+    const principal = Number(editDebtForm.principal);
+    if (!party || !title || !principal || principal <= 0) {
+      setNotice(msg('Sila lengkapkan maklumat hutang yang sah.', 'Please enter valid debt details.'));
+      return;
+    }
+
+    setSubmitting(true);
+    const isSettled = safeNum(editingDebtObj.repaid) >= principal - 0.001;
+    const { error } = await supabase
+      .from('debts')
+      .update({
+        party_name: party,
+        title,
+        principal,
+        due_date: editDebtForm.due_date || null,
+        status: isSettled ? 'settled' : 'active',
+      })
+      .eq('id', editingDebtObj.id)
+      .eq('user_id', session.user.id);
+
+    setSubmitting(false);
+    if (error) {
+      setNotice(error.message);
+      return;
+    }
+
+    setEditingDebtObj(null);
+    setNotice(msg(`Rekod hutang "${title}" dikemas kini.`, `Debt record "${title}" updated.`));
+    loadRecords(month);
+  }
+{/* MODAL POPUP: EDIT DEBT RECORD */}
+      {editingDebtObj && (
+        <div className="modal-overlay" onClick={() => setEditingDebtObj(null)}>
+          <div className="glass-modal" onClick={e => e.stopPropagation()}>
+            <div className="section-head">
+              <div>
+                <h3>{msg('Sunting Rekod Hutang', 'Edit Debt Record')}</h3>
+                <p className="muted">{msg('Kemas kini nama, tajuk, jumlah atau tarikh jatuh tempo.', 'Update name, title, principal amount, or due date.')}</p>
+              </div>
+              <button type="button" className="icon-btn" onClick={() => setEditingDebtObj(null)}>
+                ×
+              </button>
+            </div>
+            <form className="form" onSubmit={saveEditDebt}>
+              <label>{t.debtPartyLbl}</label>
+              <input
+                type="text"
+                required
+                autoFocus
+                value={editDebtForm.party_name}
+                onChange={e => setEditDebtForm(f => ({ ...f, party_name: e.target.value }))}
+              />
+              <label>{t.debtTitleLbl}</label>
+              <input
+                type="text"
+                required
+                value={editDebtForm.title}
+                onChange={e => setEditDebtForm(f => ({ ...f, title: e.target.value }))}
+              />
+              <label>{t.debtPrincipalLbl}</label>
+              <input
+                type="number"
+                min="0.01"
+                step="0.01"
+                required
+                value={editDebtForm.principal}
+                onChange={e => setEditDebtForm(f => ({ ...f, principal: e.target.value }))}
+              />
+              <label>{t.debtDueLbl}</label>
+              <GlassDatePicker
+                value={editDebtForm.due_date}
+                onChange={val => setEditDebtForm(f => ({ ...f, due_date: val }))}
+                lang={lang}
+                allowClear
+              />
+              <div className="auth-actions">
+                <button type="submit" className="primary" disabled={submitting}>
+                  {submitting ? '...' : t.saveChanges}
+                </button>
+                <button type="button" className="secondary" onClick={() => setEditingDebtObj(null)}>
+                  {t.cancel}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
     e.preventDefault();
     if (submitting || !topUpDebtObj) return;
     const debt = topUpDebtObj;
@@ -4532,15 +4642,11 @@ function App() {
                   <h3>{t.debtListPayTitle}</h3>
                   {payableDebts.length ? (
                     payableDebts.map(d => {
-                      <button
-                            type="button"
-                            className="secondary-btn small-btn"
-                            onClick={() => openDebtTopUpModal(d)}
-                          >
-                            {t.debtAddMoreBtn}
-                          </button>
                       const left = Math.max(0, safeNum(d.principal) - safeNum(d.repaid));
-                      const pct = safeNum(d.principal) > 0 ? Math.min(100, Math.round((safeNum(d.repaid) / safeNum(d.principal)) * 100)) : 0;
+                      const pct =
+                        safeNum(d.principal) > 0
+                          ? Math.min(100, Math.round((safeNum(d.repaid) / safeNum(d.principal)) * 100))
+                          : 0;
                       return (
                         <div className="recent" key={d.id}>
                           <div>
@@ -4565,6 +4671,21 @@ function App() {
                               {t.debtPayBtn}
                             </button>
                           )}
+                          <button
+                            type="button"
+                            className="secondary-btn small-btn"
+                            onClick={() => openDebtTopUpModal(d)}
+                          >
+                            {t.debtAddMoreBtn}
+                          </button>
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            onClick={() => beginEditDebt(d)}
+                            title="Edit"
+                          >
+                            <Settings size={15} />
+                          </button>
                           <button className="icon-btn" onClick={() => removeDebtRecord(d.id)} title="Delete">
                             <Trash2 size={15} />
                           </button>
@@ -4575,6 +4696,66 @@ function App() {
                     <p className="muted empty">{t.debtEmpty}</p>
                   )}
                 </div>
+
+                <div className="panel">
+                  <h3>{t.debtListRecTitle}</h3>
+                  {receivableDebts.length ? (
+                    receivableDebts.map(d => {
+                      const left = Math.max(0, safeNum(d.principal) - safeNum(d.repaid));
+                      const pct =
+                        safeNum(d.principal) > 0
+                          ? Math.min(100, Math.round((safeNum(d.repaid) / safeNum(d.principal)) * 100))
+                          : 0;
+                      return (
+                        <div className="recent" key={d.id}>
+                          <div>
+                            <div className="income-row-title">
+                              <b>{d.title}</b>
+                              <span className={`badge ${left <= 0.001 ? 'received' : 'upcoming'}`}>
+                                {left <= 0.001 ? 'SETTLED' : `${pct}% PAID`}
+                              </span>
+                            </div>
+                            <small>
+                              {d.party_name} · {msg('Asal:', 'Principal:')} {money(d.principal)}
+                              {d.due_date ? ` · Due: ${d.due_date}` : ''}
+                            </small>
+                          </div>
+                          <strong className="green">{money(left)}</strong>
+                          {left > 0.001 && (
+                            <button
+                              type="button"
+                              className="secondary-btn small-btn"
+                              onClick={() => openDebtPaymentModal(d)}
+                            >
+                              {t.debtSettleBtn}
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            className="secondary-btn small-btn"
+                            onClick={() => openDebtTopUpModal(d)}
+                          >
+                            {t.debtAddMoreBtn}
+                          </button>
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            onClick={() => beginEditDebt(d)}
+                            title="Edit"
+                          >
+                            <Settings size={15} />
+                          </button>
+                          <button className="icon-btn" onClick={() => removeDebtRecord(d.id)} title="Delete">
+                            <Trash2 size={15} />
+                          </button>
+                        </div>
+                      );
+                    })
+                  ) : (
+                    <p className="muted empty">{t.debtEmpty}</p>
+                  )}
+                </div>
+              </div>
 
                 <div className="panel">
                   <h3>{t.debtListRecTitle}</h3>
