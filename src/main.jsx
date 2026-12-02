@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { createClient } from '@supabase/supabase-js';
 import {
@@ -7,7 +7,9 @@ import {
   Banknote,
   CalendarClock,
   CalendarDays,
+  Check,
   CheckCircle2,
+  ChevronDown,
   ChevronLeft,
   ChevronRight,
   Download,
@@ -73,15 +75,12 @@ const TEXT = {
       accounts: 'Akaun, tabung & pindahan',
       report: 'Laporan kewangan bulanan',
     },
-    authSub: 'Simpan rekod secara cloud dan akses dari telefon atau komputer.',
-    usernameLabel: 'Nama Panggilan (Username)',
-    usernamePlaceholder: 'cth. Fareez',
     loginBtn: 'Log masuk',
     signupBtn: 'Daftar akaun',
     logoutBtn: 'Log keluar',
     lightMode: 'Mod Siang',
     nightMode: 'Mod Malam',
-welcomeTitle: name => `Hi, ${name}!`,
+    welcomeTitle: name => `Hai, ${name}!`,
     welcomeSub: 'Selamat kembali ke My Budget Tracker.',
     welcomeCta: 'Mula Urus Bajet',
     totalBudget: 'jumlah bajet',
@@ -128,7 +127,7 @@ welcomeTitle: name => `Hi, ${name}!`,
     budIncomeLbl: 'Gaji / pendapatan bulan ini (RM)',
     budWorkdaysLbl: 'Hari bekerja bulan ini',
     budCatTitle: 'Keperluan · Subkategori',
-    budCatSub: 'Pilih mod kiraan bagi setiap kategori (Tetap Sebulan, Harian × Hari Bekerja, atau Harian × Semua Hari Bulan Ini).',
+    budCatSub: 'Sunting nama kategori atau pilih mod kiraan (Tetap Sebulan, Harian × Hari Bekerja, atau Harian × Semua Hari Bulan Ini).',
     budModeFixed: 'Tetap sebulan (RM)',
     budModeWork: d => `Sehari × Hari bekerja (${d}d)`,
     budModeAll: d => `Sehari × Setiap hari (${d}d)`,
@@ -137,7 +136,6 @@ welcomeTitle: name => `Hi, ${name}!`,
     budSaveBtn: 'Simpan peruntukan bulan ini',
     // Expenses
     expAddTitle: 'Tambah perbelanjaan harian',
-    expAddSub: 'Semua perbelanjaan termasuk tol TNG direkodkan di sini. Pilih akaun TNG pada "Bayar dari akaun" untuk bayaran tol/eWallet.',
     expQuickTitle: 'Quick-Add (rekod pantas satu klik)',
     expPaidFrom: 'Bayar dari akaun',
     expCategory: 'Kategori',
@@ -163,8 +161,10 @@ welcomeTitle: name => `Hi, ${name}!`,
     recPayFromLbl: 'Bayar dari akaun',
     recSaveBtn: 'Simpan komitmen',
     recListTitle: 'Komitmen berjadual',
-    recListSub: 'Klik "Sudah Bayar" untuk rekod bayaran & anjak tarikh seterusnya.',
+    recListSub: 'Klik "Sudah Bayar" untuk rekod bayaran & anjak tarikh seterusnya, atau ikon gear untuk sunting.',
     recMarkPaid: 'Sudah Bayar',
+    recEditTitle: 'Sunting komitmen berulang',
+    recEditSub: 'Kemas kini maklumat bil berulang atau status aktifnya.',
     recEmpty: 'Tiada bil atau komitmen berulang didaftarkan lagi.',
     // Savings & Goals
     savTotalAcc: n => `Jumlah dalam ${n} akaun simpanan`,
@@ -232,15 +232,12 @@ welcomeTitle: name => `Hi, ${name}!`,
       accounts: 'Accounts, tabung & transfers',
       report: 'Monthly report',
     },
-    authSub: 'Sync your records in the cloud and access from phone or laptop.',
-    usernameLabel: 'Username',
-    usernamePlaceholder: 'e.g. Fareez',
     loginBtn: 'Log in',
     signupBtn: 'Create account',
     logoutBtn: 'Log out',
     lightMode: 'Light Mode',
     nightMode: 'Night Mode',
-welcomeTitle: name => `Hi, ${name}!`,
+    welcomeTitle: name => `Hi, ${name}!`,
     welcomeSub: 'Welcome back to My Budget Tracker.',
     welcomeCta: 'Start Budgeting',
     totalBudget: 'total budget',
@@ -287,7 +284,7 @@ welcomeTitle: name => `Hi, ${name}!`,
     budIncomeLbl: 'Monthly income (RM)',
     budWorkdaysLbl: 'Workdays this month',
     budCatTitle: 'Needs · Subcategories',
-    budCatSub: 'Choose calculation mode per category (Fixed Monthly, Daily × Workdays, or Daily × All Days in Month).',
+    budCatSub: 'Edit category names or choose calculation mode (Fixed Monthly, Daily × Workdays, or Daily × All Days in Month).',
     budModeFixed: 'Fixed monthly (RM)',
     budModeWork: d => `Daily × Workdays (${d}d)`,
     budModeAll: d => `Daily × All days (${d}d)`,
@@ -296,7 +293,6 @@ welcomeTitle: name => `Hi, ${name}!`,
     budSaveBtn: "Save this month's allocation",
     // Expenses
     expAddTitle: 'Add daily expense',
-    expAddSub: 'All expenses including TNG tolls are logged here. Select TNG account under "Paid from account" for toll/eWallet.',
     expQuickTitle: 'Quick-Add (one-tap logging)',
     expPaidFrom: 'Paid from account',
     expCategory: 'Category',
@@ -322,8 +318,10 @@ welcomeTitle: name => `Hi, ${name}!`,
     recPayFromLbl: 'Pay from account',
     recSaveBtn: 'Save commitment',
     recListTitle: 'Scheduled commitments',
-    recListSub: 'Click "Mark as Paid" to record payment and advance the next due date.',
+    recListSub: 'Click "Mark as Paid" to record payment and advance the next due date, or click gear to edit.',
     recMarkPaid: 'Mark as Paid',
+    recEditTitle: 'Edit recurring commitment',
+    recEditSub: 'Update bill details, schedule, or active status.',
     recEmpty: 'No recurring bills or commitments registered yet.',
     // Savings & Goals
     savTotalAcc: n => `Total in ${n} savings account(s)`,
@@ -469,7 +467,128 @@ const QUICK_PRESETS = [
 
 const TNG_LOW_THRESHOLD = 20;
 const MAX_ACCOUNTS = 10;
-const IDLE_TIMEOUT_MS = 30 * 60 * 1000; // 30 minutes
+const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+
+/* --- CUSTOM LIQUID GLASS SELECT DROPDOWN --- */
+function GlassSelect({ value, onChange, options, placeholder = 'Select...' }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+
+  useEffect(() => {
+    const handleOutside = e => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
+  const selectedObj = options.find(o => String(o.value) === String(value));
+
+  return (
+    <div className={`glass-select ${open ? 'open' : ''}`} ref={ref}>
+      <button type="button" className="glass-select-trigger" onClick={() => setOpen(o => !o)}>
+        <span>{selectedObj ? selectedObj.label : placeholder}</span>
+        <ChevronDown size={15} style={{ opacity: 0.7, flexShrink: 0 }} />
+      </button>
+      {open && (
+        <div className="glass-select-menu">
+          {options.map(opt => {
+            const isSel = String(opt.value) === String(value);
+            return (
+              <button
+                type="button"
+                key={opt.value}
+                className={`glass-select-option ${isSel ? 'selected' : ''}`}
+                onClick={() => {
+                  onChange(opt.value);
+                  setOpen(false);
+                }}
+              >
+                <span>{opt.label}</span>
+                {isSel && <Check size={14} />}
+              </button>
+            );
+          })}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/* --- CUSTOM LIQUID GLASS MONTH PICKER --- */
+function GlassMonthPicker({ value, onChange, label, lang }) {
+  const [open, setOpen] = useState(false);
+  const [pickerYear, setPickerYear] = useState(() => Number(value.slice(0, 4)));
+  const ref = useRef(null);
+
+  useEffect(() => {
+    setPickerYear(Number(value.slice(0, 4)));
+  }, [value]);
+
+  useEffect(() => {
+    const handleOutside = e => {
+      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+    };
+    document.addEventListener('mousedown', handleOutside);
+    return () => document.removeEventListener('mousedown', handleOutside);
+  }, []);
+
+  const shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+  return (
+    <div className="month-picker-wrap" ref={ref}>
+      <button type="button" className="month-picker-btn" onClick={() => setOpen(o => !o)}>
+        <span>{label}</span>
+        <CalendarDays size={14} style={{ opacity: 0.75 }} />
+      </button>
+      {open && (
+        <div className="month-popover">
+          <div className="month-popover-head">
+            <button type="button" className="icon-btn" onClick={() => setPickerYear(y => y - 1)}>
+              <ChevronLeft size={15} />
+            </button>
+            <b>{pickerYear}</b>
+            <button type="button" className="icon-btn" onClick={() => setPickerYear(y => y + 1)}>
+              <ChevronRight size={15} />
+            </button>
+          </div>
+          <div className="month-popover-grid">
+            {shortMonths.map((mName, idx) => {
+              const mStr = `${pickerYear}-${String(idx + 1).padStart(2, '0')}`;
+              const active = mStr === value;
+              return (
+                <button
+                  type="button"
+                  key={mStr}
+                  className={`month-popover-cell ${active ? 'active' : ''}`}
+                  onClick={() => {
+                    onChange(mStr);
+                    setOpen(false);
+                  }}
+                >
+                  {mName}
+                </button>
+              );
+            })}
+          </div>
+          <div className="month-popover-foot">
+            <button
+              type="button"
+              className="text-btn"
+              style={{ fontSize: 11.5 }}
+              onClick={() => {
+                onChange(currentMonth());
+                setOpen(false);
+              }}
+            >
+              {lang === 'bm' ? 'Bulan ini' : 'This month'}
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
 
 function App() {
   const [theme, setTheme] = useState(() => localStorage.getItem('mbt_theme') || 'night');
@@ -490,13 +609,13 @@ function App() {
   const toggleLang = () => setLang(l => (l === 'bm' ? 'en' : 'bm'));
 
   const [session, setSession] = useState(null);
-  const [usernameInput, setUsernameInput] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [authBusy, setAuthBusy] = useState(false);
   const [authMsg, setAuthMsg] = useState('');
 
-  // Welcome popup (only on actual sign in) & username editor
+  // Flag so Welcome Modal ONLY shows after user clicks Log In / Sign Up (not on tab refocus)
+  const isManualLoginRef = useRef(false);
   const [showWelcome, setShowWelcome] = useState(false);
   const [editingUsername, setEditingUsername] = useState(false);
   const [newUsername, setNewUsername] = useState('');
@@ -579,13 +698,24 @@ function App() {
   const [incStatus, setIncStatus] = useState('received');
   const [incNote, setIncNote] = useState('');
 
-  // Recurring form
+  // Recurring form & modal edit
   const [recTitle, setRecTitle] = useState('');
   const [recAmount, setRecAmount] = useState('');
   const [recFreq, setRecFreq] = useState('monthly');
   const [recDueDate, setRecDueDate] = useState(todayStr);
   const [recCategory, setRecCategory] = useState('Bil & Utiliti');
   const [recAccount, setRecAccount] = useState('');
+
+  const [editingRecObj, setEditingRecObj] = useState(null);
+  const [editRecForm, setEditRecForm] = useState({
+    title: '',
+    amount: '',
+    frequency: 'monthly',
+    next_due_date: '',
+    category: '',
+    account_id: '',
+    active: true,
+  });
 
   // Manual savings form
   const [saveType, setSaveType] = useState('deposit');
@@ -633,7 +763,6 @@ function App() {
 
   useEffect(() => {
     if (!supabase) return;
-    // Restore session silently WITHOUT popping up Welcome Modal
     supabase.auth.getSession().then(({ data }) => {
       setSession(data.session);
     });
@@ -641,9 +770,9 @@ function App() {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
-      // Show Welcome Modal ONLY when user actively signs in
-      if (event === 'SIGNED_IN' && s) {
+      if (event === 'SIGNED_IN' && s && isManualLoginRef.current) {
         setShowWelcome(true);
+        isManualLoginRef.current = false;
       }
     });
     return () => subscription.unsubscribe();
@@ -969,14 +1098,18 @@ function App() {
     }
     setAuthBusy(true);
     setAuthMsg('');
+    isManualLoginRef.current = true;
     const r =
       mode === 'signup'
         ? await supabase.auth.signUp({
             email,
             password,
-            options: { data: { username: usernameInput.trim() || email.split('@')[0] } },
+            options: { data: { username: email.split('@')[0] } },
           })
         : await supabase.auth.signInWithPassword({ email, password });
+    if (r.error) {
+      isManualLoginRef.current = false;
+    }
     setAuthMsg(
       r.error?.message ||
         (mode === 'signup'
@@ -1080,7 +1213,6 @@ function App() {
       .reduce((s, t) => s + safeNum(t.amount), 0);
 
   const monthlyFlows = Math.max(0, manualSavingsNet + transferToSavingsNet);
-  // Recognize existing savings account balance automatically so if it already covers the 20% target, it's auto-achieved!
   const effectiveSavingsAchieved = Math.max(totalSavingsAccountBalance, monthlyFlows);
   const isSavingsTargetMet = savingsLimit > 0 && effectiveSavingsAchieved >= savingsLimit - 0.001;
   const savingsProgressPct =
@@ -1176,6 +1308,10 @@ function App() {
       return;
     }
     setSubmitting(true);
+    const cleanedCats = effectiveCategories.map(({ isAutoRecurring, ...rest }) => ({
+      ...rest,
+      name: rest.name.trim() || 'Category',
+    }));
     const payload = {
       user_id: session.user.id,
       month,
@@ -1184,7 +1320,7 @@ function App() {
       wants_pct: safeNum(budget.wantsPct),
       savings_pct: safeNum(budget.savingsPct),
       workdays: safeNum(budget.workdays),
-      categories: effectiveCategories.map(({ isAutoRecurring, ...rest }) => rest),
+      categories: cleanedCats,
       updated_at: new Date().toISOString(),
     };
     const { error } = await supabase.from('monthly_budgets').upsert(payload, { onConflict: 'user_id,month' });
@@ -1439,6 +1575,55 @@ function App() {
     loadRecords(month);
   }
 
+  function beginEditRecurring(rule) {
+    setEditingRecObj(rule);
+    setEditRecForm({
+      title: rule.title,
+      amount: String(rule.amount),
+      frequency: rule.frequency,
+      next_due_date: rule.next_due_date,
+      category: rule.category,
+      account_id: rule.account_id,
+      active: Boolean(rule.active),
+    });
+  }
+
+  async function saveEditRecurring(e) {
+    e.preventDefault();
+    if (submitting || !editingRecObj) return;
+    const cleanTitle = editRecForm.title.trim();
+    const val = Number(editRecForm.amount);
+    if (!cleanTitle || !val || val <= 0 || !editRecForm.next_due_date) {
+      setNotice(msg('Sila lengkapkan butiran komitmen yang sah.', 'Please enter valid commitment details.'));
+      return;
+    }
+
+    setSubmitting(true);
+    const { error } = await supabase
+      .from('recurring_rules')
+      .update({
+        title: cleanTitle,
+        amount: val,
+        frequency: editRecForm.frequency,
+        next_due_date: editRecForm.next_due_date,
+        category: editRecForm.category,
+        account_id: editRecForm.account_id,
+        active: editRecForm.active,
+      })
+      .eq('id', editingRecObj.id)
+      .eq('user_id', session.user.id);
+    setSubmitting(false);
+
+    if (error) {
+      setNotice(msg('Gagal kemas kini komitmen: ', 'Failed to update commitment: ') + error.message);
+      return;
+    }
+
+    setEditingRecObj(null);
+    setNotice(msg(`Komitmen "${cleanTitle}" berjaya dikemas kini.`, `Commitment "${cleanTitle}" updated.`));
+    loadRecords(month);
+  }
+
   async function markRecurringPaid(rule) {
     if (submitting) return;
     const payDate = todayStr();
@@ -1475,22 +1660,6 @@ function App() {
         `"${rule.title}" (${money(rule.amount)}) paid! Next due date: ${nextDate}.`
       )
     );
-    loadRecords(month);
-  }
-
-  async function toggleRecurringActive(rule) {
-    if (submitting) return;
-    setSubmitting(true);
-    const { error } = await supabase
-      .from('recurring_rules')
-      .update({ active: !rule.active })
-      .eq('id', rule.id)
-      .eq('user_id', session.user.id);
-    setSubmitting(false);
-    if (error) {
-      setNotice(error.message);
-      return;
-    }
     loadRecords(month);
   }
 
@@ -2179,7 +2348,42 @@ function App() {
     setMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
   };
 
-if (!session)
+  // Option arrays for GlassSelect
+  const accountOptions = accountRows.map(a => ({
+    value: a.id,
+    label: `${a.name} · ${money(a.balance)}`,
+  }));
+
+  const toAccountOptions = accountRows.map(a => ({
+    value: a.id,
+    label: `${a.name}${a.isSavings ? ' (Savings 20%)' : ''}`,
+  }));
+
+  const categoryOptions = [
+    ...effectiveCategories.map(c => ({ value: c.name, label: c.name })),
+    { value: 'Wants', label: 'Wants' },
+  ];
+
+  const calcModeOptions = [
+    { value: 'fixed', label: t.budModeFixed },
+    { value: 'workdays', label: t.budModeWork(budget.workdays) },
+    { value: 'alldays', label: t.budModeAll(daysInSelectedMonth) },
+  ];
+
+  const newAccountTypeOptions = [
+    { value: 'bank', label: msg('Bank (Perbelanjaan Harian)', 'Bank (Daily Spending)') },
+    { value: 'savings_tabung', label: msg('Bank / Tabung Simpanan (20%)', 'Savings Bank / Tabung (20%)') },
+    { value: 'ewallet', label: 'eWallet (TNG / GrabPay / MAE)' },
+    { value: 'cash', label: msg('Tunai / Cash Wallet', 'Cash Wallet') },
+  ];
+
+  const freqOptions = [
+    { value: 'monthly', label: 'Monthly' },
+    { value: 'weekly', label: 'Weekly' },
+    { value: 'yearly', label: 'Yearly' },
+  ];
+
+  if (!session)
     return (
       <div className="auth-wrap">
         <div className="auth-card">
@@ -2229,7 +2433,7 @@ if (!session)
         </div>
       )}
 
-      {/* WELCOME MODAL (ONLY ON ACTUAL LOGIN) */}
+      {/* WELCOME MODAL (ONLY ON ACTUAL MANUAL LOGIN) */}
       {showWelcome && (() => {
         const nearOrDoneGoals = savingsGoals.filter(g => {
           const tgt = safeNum(g.target);
@@ -2255,7 +2459,9 @@ if (!session)
                       return (
                         <p key={g.id} className="green">
                           • Tabung <b>{g.name}</b>: <b>{pct}%</b>{' '}
-                          {pct >= 100 ? '(Target tercapai!)' : `(Hampir capai — baki ${money(Math.max(0, safeNum(g.target) - safeNum(g.saved)))})`}
+                          {pct >= 100
+                            ? '(Target tercapai!)'
+                            : `(Hampir capai — baki ${money(Math.max(0, safeNum(g.target) - safeNum(g.saved)))})`}
                         </p>
                       );
                     })}
@@ -2280,7 +2486,9 @@ if (!session)
                       return (
                         <p key={g.id} className="green">
                           • Goal <b>{g.name}</b>: <b>{pct}%</b>{' '}
-                          {pct >= 100 ? '(Goal achieved!)' : `(Almost there — ${money(Math.max(0, safeNum(g.target) - safeNum(g.saved)))} left)`}
+                          {pct >= 100
+                            ? '(Goal achieved!)'
+                            : `(Almost there — ${money(Math.max(0, safeNum(g.target) - safeNum(g.saved)))} left)`}
                         </p>
                       );
                     })}
@@ -2327,15 +2535,11 @@ if (!session)
                 onChange={e => setEditTxForm(f => ({ ...f, amount: e.target.value }))}
               />
               <label>{t.expCategory}</label>
-              <select
+              <GlassSelect
                 value={editTxForm.category}
-                onChange={e => setEditTxForm(f => ({ ...f, category: e.target.value }))}
-              >
-                {effectiveCategories.map(c => (
-                  <option key={c.id}>{c.name}</option>
-                ))}
-                <option>Wants</option>
-              </select>
+                onChange={val => setEditTxForm(f => ({ ...f, category: val }))}
+                options={categoryOptions}
+              />
               <label>{t.incDateLbl}</label>
               <input
                 type="date"
@@ -2424,6 +2628,94 @@ if (!session)
         </div>
       )}
 
+      {/* MODAL POPUP: EDIT RECURRING COMMITMENT */}
+      {editingRecObj && (
+        <div className="modal-overlay" onClick={() => setEditingRecObj(null)}>
+          <div className="glass-modal" onClick={e => e.stopPropagation()}>
+            <div className="section-head">
+              <div>
+                <h3>{t.recEditTitle}</h3>
+                <p className="muted">{t.recEditSub}</p>
+              </div>
+              <button type="button" className="icon-btn" onClick={() => setEditingRecObj(null)}>
+                ×
+              </button>
+            </div>
+            <form className="form" onSubmit={saveEditRecurring}>
+              <label>{t.recNameLbl}</label>
+              <input
+                type="text"
+                required
+                autoFocus
+                value={editRecForm.title}
+                onChange={e => setEditRecForm(f => ({ ...f, title: e.target.value }))}
+              />
+              <label>{t.incAmountLbl}</label>
+              <input
+                type="number"
+                min="0.01"
+                step="0.01"
+                required
+                value={editRecForm.amount}
+                onChange={e => setEditRecForm(f => ({ ...f, amount: e.target.value }))}
+              />
+              <label>{t.recFreqLbl}</label>
+              <GlassSelect
+                value={editRecForm.frequency}
+                onChange={val => setEditRecForm(f => ({ ...f, frequency: val }))}
+                options={freqOptions}
+              />
+              <label>{t.recNextDueLbl}</label>
+              <input
+                type="date"
+                required
+                value={editRecForm.next_due_date}
+                onChange={e => setEditRecForm(f => ({ ...f, next_due_date: e.target.value }))}
+              />
+              <label>{t.recCatLbl}</label>
+              <GlassSelect
+                value={editRecForm.category}
+                onChange={val => setEditRecForm(f => ({ ...f, category: val }))}
+                options={categoryOptions}
+              />
+              <label>{t.recPayFromLbl}</label>
+              <GlassSelect
+                value={editRecForm.account_id}
+                onChange={val => setEditRecForm(f => ({ ...f, account_id: val }))}
+                options={accountOptions}
+              />
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  fontSize: 13,
+                  cursor: 'pointer',
+                  marginTop: 14,
+                  color: 'var(--text-main)',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  style={{ width: 16, height: 16 }}
+                  checked={editRecForm.active}
+                  onChange={e => setEditRecForm(f => ({ ...f, active: e.target.checked }))}
+                />
+                {msg('Aktif (auto-sync ke Tetapan Bajet)', 'Active (auto-sync to Budget Settings)')}
+              </label>
+              <div className="auth-actions">
+                <button type="submit" className="primary" disabled={submitting}>
+                  {submitting ? '...' : t.saveChanges}
+                </button>
+                <button type="button" className="secondary" onClick={() => setEditingRecObj(null)}>
+                  {t.cancel}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       <aside className="sidebar">
         <div className="brand">
           <div className="logo">
@@ -2471,11 +2763,10 @@ if (!session)
               <button onClick={() => shiftMonth(-1)}>
                 <ChevronLeft size={16} />
               </button>
-              <b>{monthLabel}</b>
+              <GlassMonthPicker value={month} onChange={setMonth} label={monthLabel} lang={lang} />
               <button onClick={() => shiftMonth(1)}>
                 <ChevronRight size={16} />
               </button>
-              <input aria-label="Select month" type="month" value={month} onChange={e => setMonth(e.target.value)} />
             </div>
           </div>
           <div className="header-actions">
@@ -2572,18 +2863,16 @@ if (!session)
                     placeholder="0.00"
                   />
                   <label>{t.incAccLbl}</label>
-                  <select value={incAccount} onChange={e => setIncAccount(e.target.value)}>
-                    {accountRows.map(a => (
-                      <option key={a.id} value={a.id}>
-                        {a.name} · {money(a.balance)}
-                      </option>
-                    ))}
-                  </select>
+                  <GlassSelect value={incAccount} onChange={setIncAccount} options={accountOptions} />
                   <label>{t.incStatusLbl}</label>
-                  <select value={incStatus} onChange={e => setIncStatus(e.target.value)}>
-                    <option value="received">{t.incStatusRec}</option>
-                    <option value="expected">{t.incStatusExp}</option>
-                  </select>
+                  <GlassSelect
+                    value={incStatus}
+                    onChange={setIncStatus}
+                    options={[
+                      { value: 'received', label: t.incStatusRec },
+                      { value: 'expected', label: t.incStatusExp },
+                    ]}
+                  />
                   <label>{t.incDateLbl}</label>
                   <input type="date" value={date} onChange={e => setDate(e.target.value)} />
                   <label>{t.incNoteLbl}</label>
@@ -2753,7 +3042,13 @@ if (!session)
                     <div className="category-edit-row" key={c.id}>
                       <div className="category-edit-name">
                         <div className="income-row-title">
-                          <b>{c.name}</b>
+                          <input
+                            type="text"
+                            className="category-name-input"
+                            value={c.name}
+                            onChange={e => updateCategory(c.id, 'name', e.target.value)}
+                            aria-label="Category name"
+                          />
                           {c.isAutoRecurring && (
                             <span className="badge auto-tag">
                               <Lock size={9} style={{ display: 'inline', marginRight: 3 }} />
@@ -2789,14 +3084,11 @@ if (!session)
                       ) : (
                         <div>
                           <label>{msg('Mod kiraan', 'Calculation mode')}</label>
-                          <select
+                          <GlassSelect
                             value={mode}
-                            onChange={e => updateCategory(c.id, 'calcMode', e.target.value)}
-                          >
-                            <option value="fixed">{t.budModeFixed}</option>
-                            <option value="workdays">{t.budModeWork(budget.workdays)}</option>
-                            <option value="alldays">{t.budModeAll(daysInSelectedMonth)}</option>
-                          </select>
+                            onChange={val => updateCategory(c.id, 'calcMode', val)}
+                            options={calcModeOptions}
+                          />
                         </div>
                       )}
 
@@ -2845,11 +3137,7 @@ if (!session)
                   value={newCat}
                   onChange={e => setNewCat(e.target.value)}
                 />
-                <select value={newCatMode} onChange={e => setNewCatMode(e.target.value)}>
-                  <option value="fixed">{t.budModeFixed}</option>
-                  <option value="workdays">{t.budModeWork(budget.workdays)}</option>
-                  <option value="alldays">{t.budModeAll(daysInSelectedMonth)}</option>
-                </select>
+                <GlassSelect value={newCatMode} onChange={setNewCatMode} options={calcModeOptions} />
                 <input
                   type="number"
                   min="0"
@@ -3152,7 +3440,6 @@ if (!session)
             <div className="content-grid">
               <div className="panel">
                 <h3>{t.expAddTitle}</h3>
-                <p className="muted">{t.expAddSub}</p>
 
                 <div className="quick-add-box">
                   <small className="quick-label">
@@ -3185,20 +3472,9 @@ if (!session)
                     placeholder="0.00"
                   />
                   <label>{t.expPaidFrom}</label>
-                  <select value={expenseAccount} onChange={e => setExpenseAccount(e.target.value)}>
-                    {accountRows.map(a => (
-                      <option key={a.id} value={a.id}>
-                        {a.name} · {money(a.balance)}
-                      </option>
-                    ))}
-                  </select>
+                  <GlassSelect value={expenseAccount} onChange={setExpenseAccount} options={accountOptions} />
                   <label>{t.expCategory}</label>
-                  <select value={category} onChange={e => setCategory(e.target.value)}>
-                    {effectiveCategories.map(c => (
-                      <option key={c.id}>{c.name}</option>
-                    ))}
-                    <option>Wants</option>
-                  </select>
+                  <GlassSelect value={category} onChange={setCategory} options={categoryOptions} />
                   <label>{t.incDateLbl}</label>
                   <input type="date" value={date} onChange={e => setDate(e.target.value)} />
                   <label>{t.incNoteLbl}</label>
@@ -3229,16 +3505,14 @@ if (!session)
                     value={txSearch}
                     onChange={e => setTxSearch(e.target.value)}
                   />
-                  <select
-                    aria-label="Filter category"
+                  <GlassSelect
                     value={txCategoryFilter}
-                    onChange={e => setTxCategoryFilter(e.target.value)}
-                  >
-                    <option value="all">{t.expAllCats}</option>
-                    {[...new Set(tx.map(x => x.category))].sort().map(c => (
-                      <option key={c}>{c}</option>
-                    ))}
-                  </select>
+                    onChange={setTxCategoryFilter}
+                    options={[
+                      { value: 'all', label: t.expAllCats },
+                      ...[...new Set(tx.map(x => x.category))].sort().map(c => ({ value: c, label: c })),
+                    ]}
+                  />
                 </div>
                 {tx.filter(
                   x =>
@@ -3364,11 +3638,7 @@ if (!session)
                     placeholder="0.00"
                   />
                   <label>{t.recFreqLbl}</label>
-                  <select value={recFreq} onChange={e => setRecFreq(e.target.value)}>
-                    <option value="monthly">Monthly</option>
-                    <option value="weekly">Weekly</option>
-                    <option value="yearly">Yearly</option>
-                  </select>
+                  <GlassSelect value={recFreq} onChange={setRecFreq} options={freqOptions} />
                   <label>{t.recNextDueLbl}</label>
                   <input
                     type="date"
@@ -3377,20 +3647,9 @@ if (!session)
                     onChange={e => setRecDueDate(e.target.value)}
                   />
                   <label>{t.recCatLbl}</label>
-                  <select value={recCategory} onChange={e => setRecCategory(e.target.value)}>
-                    {effectiveCategories.map(c => (
-                      <option key={c.id}>{c.name}</option>
-                    ))}
-                    <option>Wants</option>
-                  </select>
+                  <GlassSelect value={recCategory} onChange={setRecCategory} options={categoryOptions} />
                   <label>{t.recPayFromLbl}</label>
-                  <select value={recAccount} onChange={e => setRecAccount(e.target.value)}>
-                    {accountRows.map(a => (
-                      <option key={a.id} value={a.id}>
-                        {a.name} · {money(a.balance)}
-                      </option>
-                    ))}
-                  </select>
+                  <GlassSelect value={recAccount} onChange={setRecAccount} options={accountOptions} />
                   <button className="primary" disabled={submitting}>
                     <Plus size={17} /> {submitting ? '...' : t.recSaveBtn}
                   </button>
@@ -3438,8 +3697,8 @@ if (!session)
                         <button
                           type="button"
                           className="icon-btn"
-                          onClick={() => toggleRecurringActive(r)}
-                          title="Pause / Resume"
+                          onClick={() => beginEditRecurring(r)}
+                          title="Edit"
                         >
                           <Settings size={15} />
                         </button>
@@ -3644,10 +3903,14 @@ if (!session)
                 </p>
                 <form className="form" onSubmit={addSavingsLedger}>
                   <label>{msg('Jenis rekod', 'Entry type')}</label>
-                  <select value={saveType} onChange={e => setSaveType(e.target.value)}>
-                    <option value="deposit">Deposit (+)</option>
-                    <option value="withdrawal">Withdrawal (−)</option>
-                  </select>
+                  <GlassSelect
+                    value={saveType}
+                    onChange={setSaveType}
+                    options={[
+                      { value: 'deposit', label: 'Deposit (+)' },
+                      { value: 'withdrawal', label: 'Withdrawal (−)' },
+                    ]}
+                  />
                   <label>{t.incAmountLbl}</label>
                   <input
                     type="number"
@@ -3755,12 +4018,7 @@ if (!session)
                     value={newAccName}
                     onChange={e => setNewAccName(e.target.value)}
                   />
-                  <select value={newAccType} onChange={e => setNewAccType(e.target.value)}>
-                    <option value="bank">{msg('Bank (Perbelanjaan Harian)', 'Bank (Daily Spending)')}</option>
-                    <option value="savings_tabung">{msg('Bank / Tabung Simpanan (20%)', 'Savings Bank / Tabung (20%)')}</option>
-                    <option value="ewallet">eWallet (TNG / GrabPay / MAE)</option>
-                    <option value="cash">{msg('Tunai / Cash Wallet', 'Cash Wallet')}</option>
-                  </select>
+                  <GlassSelect value={newAccType} onChange={setNewAccType} options={newAccountTypeOptions} />
                   <input
                     type="number"
                     min="0"
@@ -3835,21 +4093,9 @@ if (!session)
               <p className="muted">{t.accTransferSub}</p>
               <form className="form" onSubmit={makeTransfer}>
                 <label>{t.accFrom}</label>
-                <select value={fromAccount} onChange={e => setFromAccount(e.target.value)}>
-                  {accountRows.map(a => (
-                    <option key={a.id} value={a.id}>
-                      {a.name} — {money(a.balance)}
-                    </option>
-                  ))}
-                </select>
+                <GlassSelect value={fromAccount} onChange={setFromAccount} options={accountOptions} />
                 <label>{t.accTo}</label>
-                <select value={toAccount} onChange={e => setToAccount(e.target.value)}>
-                  {accountRows.map(a => (
-                    <option key={a.id} value={a.id}>
-                      {a.name} {a.isSavings ? '(Savings 20%)' : ''}
-                    </option>
-                  ))}
-                </select>
+                <GlassSelect value={toAccount} onChange={setToAccount} options={toAccountOptions} />
                 <label>{t.incAmountLbl}</label>
                 <input
                   type="number"
