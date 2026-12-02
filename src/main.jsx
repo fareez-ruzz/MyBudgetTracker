@@ -3367,6 +3367,68 @@ function App() {
           </div>
         </div>
       )}
+      {/* MODAL POPUP: EDIT DEBT RECORD */}
+      {editingDebtObj && (
+        <div className="modal-overlay" onClick={() => setEditingDebtObj(null)}>
+          <div className="glass-modal" onClick={e => e.stopPropagation()}>
+            <div className="section-head">
+              <div>
+                <h3>{msg('Sunting Rekod Hutang', 'Edit Debt Record')}</h3>
+                <p className="muted">
+                  {msg(
+                    'Kemas kini nama, tajuk, jumlah atau tarikh jatuh tempo.',
+                    'Update name, title, principal amount, or due date.'
+                  )}
+                </p>
+              </div>
+              <button type="button" className="icon-btn" onClick={() => setEditingDebtObj(null)}>
+                ×
+              </button>
+            </div>
+            <form className="form" onSubmit={saveEditDebt}>
+              <label>{t.debtPartyLbl}</label>
+              <input
+                type="text"
+                required
+                autoFocus
+                value={editDebtForm.party_name}
+                onChange={e => setEditDebtForm(f => ({ ...f, party_name: e.target.value }))}
+              />
+              <label>{t.debtTitleLbl}</label>
+              <input
+                type="text"
+                required
+                value={editDebtForm.title}
+                onChange={e => setEditDebtForm(f => ({ ...f, title: e.target.value }))}
+              />
+              <label>{t.debtPrincipalLbl}</label>
+              <input
+                type="number"
+                min="0.01"
+                step="0.01"
+                required
+                value={editDebtForm.principal}
+                onChange={e => setEditDebtForm(f => ({ ...f, principal: e.target.value }))}
+              />
+              <label>{t.debtDueLbl}</label>
+              <GlassDatePicker
+                value={editDebtForm.due_date}
+                onChange={val => setEditDebtForm(f => ({ ...f, due_date: val }))}
+                lang={lang}
+                allowClear
+              />
+              <div className="auth-actions">
+                <button type="submit" className="primary" disabled={submitting}>
+                  {submitting ? '...' : t.saveChanges}
+                </button>
+                <button type="button" className="secondary" onClick={() => setEditingDebtObj(null)}>
+                  {t.cancel}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
       {payingDebtObj && (
         <div className="modal-overlay" onClick={() => setPayingDebtObj(null)}>
           <div className="glass-modal" onClick={e => e.stopPropagation()}>
@@ -4647,15 +4709,11 @@ function App() {
                   <h3>{t.debtListRecTitle}</h3>
                   {receivableDebts.length ? (
                     receivableDebts.map(d => {
-                      <button
-                            type="button"
-                            className="secondary-btn small-btn"
-                            onClick={() => openDebtTopUpModal(d)}
-                          >
-                            {t.debtAddMoreBtn}
-                          </button>
                       const left = Math.max(0, safeNum(d.principal) - safeNum(d.repaid));
-                      const pct = safeNum(d.principal) > 0 ? Math.min(100, Math.round((safeNum(d.repaid) / safeNum(d.principal)) * 100)) : 0;
+                      const pct =
+                        safeNum(d.principal) > 0
+                          ? Math.min(100, Math.round((safeNum(d.repaid) / safeNum(d.principal)) * 100))
+                          : 0;
                       return (
                         <div className="recent" key={d.id}>
                           <div>
@@ -4680,6 +4738,21 @@ function App() {
                               {t.debtSettleBtn}
                             </button>
                           )}
+                          <button
+                            type="button"
+                            className="secondary-btn small-btn"
+                            onClick={() => openDebtTopUpModal(d)}
+                          >
+                            {t.debtAddMoreBtn}
+                          </button>
+                          <button
+                            type="button"
+                            className="icon-btn"
+                            onClick={() => beginEditDebt(d)}
+                            title="Edit"
+                          >
+                            <Settings size={15} />
+                          </button>
                           <button className="icon-btn" onClick={() => removeDebtRecord(d.id)} title="Delete">
                             <Trash2 size={15} />
                           </button>
