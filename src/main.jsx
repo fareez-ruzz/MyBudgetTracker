@@ -1040,6 +1040,16 @@ function App() {
   const [incNote, setIncNote] = useState('');
   const [incRouting, setIncRouting] = useState('next');
   const [incIsRecurring, setIncIsRecurring] = useState(false);
+  const [editingIncomeObj, setEditingIncomeObj] = useState(null);
+  const [editIncomeForm, setEditIncomeForm] = useState({
+    source_name: '',
+    amount: '',
+    account_id: '',
+    received_date: '',
+    routing: 'next',
+    note: '',
+    is_recurring: false,
+  });
 
   // Recurring form & modal edit
   const [recTitle, setRecTitle] = useState('');
@@ -1831,7 +1841,7 @@ function App() {
   }
 
   async function applyIncomeToBudget(targetMonth, addVal) {
-    if (!addVal || addVal <= 0) return;
+    if (!addVal || Math.abs(addVal) < 0.001) return;
     const { data: existing } = await supabase
       .from('monthly_budgets')
       .select('*')
@@ -1857,7 +1867,7 @@ function App() {
           categories: defaultCategories(15, 23),
         };
 
-    const nextIncome = Number((base.income + addVal).toFixed(2));
+    const nextIncome = Math.max(0, Number((base.income + addVal).toFixed(2)));
     await supabase.from('monthly_budgets').upsert(
       {
         user_id: session.user.id,
@@ -2060,6 +2070,119 @@ function App() {
             `"${item.source_name}" (${money(val)}) confirmed received and credited!`
           )
     );
+    loadRecords(month);
+    loadAccounts();
+  }
+
+  function beginEditIncome(item) {
+    const isRec = recurringIncomes.some(
+      r => r.source_name.toLowerCase() === (item.source_name || '').toLowerCase()
+    );
+    setEditingIncomeObj(item);
+    setEditIncomeForm({
+      source_name: item.source_name || '',
+      amount: String(item.amount ?? ''),
+      account_id: item.account_id || '',
+      received_date: item.received_date || date,
+      routing: parseRoutingTag(item.note),
+      note: cleanIncomeNote(item.note),
+      is_recurring: isRec,
+    });
+  }
+
+  async function saveEditIncome(e) {
+    e.preventDefault();
+    if (submitting || !editingIncomeObj) return;
+    const old = editingIncomeObj;
+    const src = editIncomeForm.source_name.trim();
+    const val = Number(editIncomeForm.amount);
+    const accId = editIncomeForm.account_id;
+    const recDate = editIncomeForm.received_date || date;
+    const route = editIncomeForm.routing;
+    const cleanNote = editIncomeForm.note.trim();
+
+    if (!src || !val || val <= 0 || !accId) {
+      setNotice(
+        msg(
+          'Sila lengkapkan nama sumber, amaun sah dan akaun penerima.',
+          'Please fill in source name, valid amount, and destination account.'
+        )
+      );
+      return;
+    }
+
+    setSubmitting(true);
+    const taggedNote = encodeRoutingTag(cleanNote, route);
+    const { error } = await supabase
+      .from('income_entries')
+      .update({
+        source_name: src,
+        amount: val,
+        account_id: accId,
+        received_date: recDate,
+        note: taggedNote,
+      })
+      .eq('id', old.id)
+      .eq('user_id', session.user.id);
+
+    if (error) {
+      setSubmitting(false);
+      setNotice(msg('Gagal kemas kini pendapatan: ', 'Failed to update income: ') + error.message);
+      return;
+    }
+
+    // Update recurring_incomes template if toggled or already recurring
+    const filteredRec = recurringIncomes.filter(
+      r =>
+        r.source_name.toLowerCase() !== old.source_name.toLowerCase() &&
+        r.source_name.toLowerCase() !== src.toLowerCase()
+    );
+    if (editIncomeForm.is_recurring) {
+      const dayOfMonth = Number(recDate.slice(8, 10)) || 28;
+      await updateUserMeta({
+        recurring_incomes: [
+          ...filteredRec,
+          {
+            id: 'rinc_' + Date.now(),
+            source_name: src,
+            amount: val,
+            account_id: accId,
+            day: dayOfMonth,
+            routing: route,
+            note: cleanNote,
+          },
+        ],
+      });
+    } else if (filteredRec.length !== recurringIncomes.length) {
+      await updateUserMeta({ recurring_incomes: filteredRec });
+    }
+
+    // If already received, sync account_entries ledger & budget difference
+    if (old.status === 'received') {
+      await supabase
+        .from('account_entries')
+        .update({
+          account_id: accId,
+          amount: val,
+          note: cleanNote ? `${src} · ${cleanNote}` : src,
+          entry_date: recDate,
+        })
+        .eq('user_id', session.user.id)
+        .eq('source_id', old.id)
+        .eq('source_type', 'income');
+
+      const oldRoute = parseRoutingTag(old.note);
+      const oldVal = safeNum(old.amount);
+      if (oldRoute === 'current') await applyIncomeToBudget(month, -oldVal);
+      if (oldRoute === 'next') await applyIncomeToBudget(nextMonthStr(month), -oldVal);
+
+      if (route === 'current') await applyIncomeToBudget(month, val);
+      if (route === 'next') await applyIncomeToBudget(nextMonthStr(month), val);
+    }
+
+    setSubmitting(false);
+    setEditingIncomeObj(null);
+    setNotice(msg(`Rekod pendapatan "${src}" dikemas kini.`, `Income record "${src}" updated.`));
     loadRecords(month);
     loadAccounts();
   }
@@ -3120,7 +3243,26 @@ function App() {
     : isFutureMonth
     ? daysInSelectedMonth
     : 0;
-  const dailyLimit = daysRemaining > 0 ? Math.max(0, spendableRemaining / daysRemaining) : 0;
+
+  const todayIso = todayStr();
+  const spentToday = isCurrentMonth
+    ? tx.filter(x => x.spent_on === todayIso).reduce((s, x) => s + safeNum(x.amount), 0) +
+      tng
+        .filter(x => x.entry_type === 'toll' && x.entry_date === todayIso)
+        .reduce((s, x) => s + safeNum(x.amount), 0)
+    : 0;
+
+  const startOfDayRemaining = spendableRemaining + spentToday;
+  const dailyLimit =
+    daysRemaining > 0
+      ? Math.max(0, (isCurrentMonth ? startOfDayRemaining : spendableRemaining) / daysRemaining)
+      : 0;
+  const todayDailyLeft = Math.max(0, dailyLimit - spentToday);
+  const todayDailyPct = dailyLimit > 0 ? Math.round((spentToday / dailyLimit) * 100) : 0;
+  const tomorrowEstLimit =
+    isCurrentMonth && daysRemaining > 1
+      ? Math.max(0, spendableRemaining / (daysRemaining - 1))
+      : dailyLimit;
 
   const needsHealthPct = needsLimit > 0 ? Math.round((needsSpent / needsLimit) * 100) : 0;
   const wantsHealthPct = wantsLimit > 0 ? Math.round((wantsSpent / wantsLimit) * 100) : 0;
@@ -3324,6 +3466,101 @@ function App() {
           </div>
         );
       })()}
+
+      {/* MODAL POPUP: EDIT INCOME RECORD */}
+      {editingIncomeObj && (
+        <div className="modal-overlay" onClick={() => setEditingIncomeObj(null)}>
+          <div className="glass-modal" onClick={e => e.stopPropagation()}>
+            <div className="section-head">
+              <div>
+                <h3>{msg('Sunting Rekod Pendapatan', 'Edit Income Record')}</h3>
+                <p className="muted">
+                  {msg(
+                    'Kemas kini nama sumber, amaun, akaun, tarikh atau agihan bajet.',
+                    'Update source name, amount, account, date, or budget routing.'
+                  )}
+                </p>
+              </div>
+              <button type="button" className="icon-btn" onClick={() => setEditingIncomeObj(null)}>
+                ×
+              </button>
+            </div>
+            <form className="form" onSubmit={saveEditIncome}>
+              <label>{t.incSourceLbl}</label>
+              <input
+                type="text"
+                required
+                autoFocus
+                value={editIncomeForm.source_name}
+                onChange={e => setEditIncomeForm(f => ({ ...f, source_name: e.target.value }))}
+              />
+              <label>{t.incAmountLbl}</label>
+              <input
+                type="number"
+                min="0.01"
+                step="0.01"
+                required
+                value={editIncomeForm.amount}
+                onChange={e => setEditIncomeForm(f => ({ ...f, amount: e.target.value }))}
+              />
+              <label>{t.incAccLbl}</label>
+              <GlassSelect
+                value={editIncomeForm.account_id}
+                onChange={val => setEditIncomeForm(f => ({ ...f, account_id: val }))}
+                options={accountOptions}
+              />
+              <label>{t.incRoutingLbl}</label>
+              <GlassSelect
+                value={editIncomeForm.routing}
+                onChange={val => setEditIncomeForm(f => ({ ...f, routing: val }))}
+                options={[
+                  { value: 'next', label: t.incRouteNext },
+                  { value: 'current', label: t.incRouteCurrent },
+                  { value: 'none', label: t.incRouteNone },
+                ]}
+              />
+              <label>{t.incDateLbl}</label>
+              <GlassDatePicker
+                value={editIncomeForm.received_date}
+                onChange={val => setEditIncomeForm(f => ({ ...f, received_date: val }))}
+                lang={lang}
+              />
+              <label>{t.incNoteLbl}</label>
+              <input
+                value={editIncomeForm.note}
+                onChange={e => setEditIncomeForm(f => ({ ...f, note: e.target.value }))}
+              />
+              <label
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  gap: 10,
+                  fontSize: 13,
+                  cursor: 'pointer',
+                  marginTop: 14,
+                  color: 'var(--text-main)',
+                }}
+              >
+                <input
+                  type="checkbox"
+                  style={{ width: 16, height: 16 }}
+                  checked={editIncomeForm.is_recurring}
+                  onChange={e => setEditIncomeForm(f => ({ ...f, is_recurring: e.target.checked }))}
+                />
+                {t.incRecurringChk}
+              </label>
+              <div className="auth-actions">
+                <button type="submit" className="primary" disabled={submitting}>
+                  {submitting ? '...' : t.saveChanges}
+                </button>
+                <button type="button" className="secondary" onClick={() => setEditingIncomeObj(null)}>
+                  {t.cancel}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
 
       {/* MODAL POPUP: EDIT TRANSACTION */}
       {editingTx && (
@@ -3908,24 +4145,7 @@ function App() {
                     </h3>
                     <p className="muted">{incomes.length} records</p>
                   </div>
-                  {totalReceivedIncome > 0 && (
-                    <button
-                      type="button"
-                      className="text-btn"
-                      onClick={() => {
-                        updateBudget('income', totalReceivedIncome);
-                        setTab('budget');
-                        setNotice(
-                          msg(
-                            'Jumlah pendapatan diterima telah dimasukkan ke tetapan bajet. Klik Simpan.',
-                            'Received income applied to monthly budget settings. Click Save.'
-                          )
-                        );
-                      }}
-                    >
-                      {t.incSetBudgetBtn}
-                    </button>
-                  )}
+
                 </div>
                 {incomes.length ? (
                   incomes.map(item => {
@@ -3967,6 +4187,14 @@ function App() {
                             Mark Received
                           </button>
                         )}
+                        <button
+                          type="button"
+                          className="icon-btn"
+                          onClick={() => beginEditIncome(item)}
+                          title="Edit"
+                        >
+                          <Settings size={15} />
+                        </button>
                         <button
                           className="icon-btn"
                           onClick={() => removeIncome(item.id)}
@@ -4392,20 +4620,84 @@ function App() {
               </div>
 
               <div className="panel">
-                <h3>{t.dailyLimitTitle}</h3>
-                <p className="muted">{t.dailyLimitSub}</p>
-                <h2>{daysRemaining > 0 ? money(dailyLimit) : '—'}</h2>
+                <div className="section-head">
+                  <div>
+                    <h3>{t.dailyLimitTitle}</h3>
+                    <p className="muted">{t.dailyLimitSub}</p>
+                  </div>
+                  {isCurrentMonth && daysRemaining > 0 && (
+                    <span className={`badge ${spentToday > dailyLimit + 0.001 ? 'overdue' : 'received'}`}>
+                      {todayDailyPct}% {msg('DIGUNAKAN', 'USED')}
+                    </span>
+                  )}
+                </div>
+
+                <h2>
+                  {daysRemaining > 0
+                    ? isCurrentMonth
+                      ? money(todayDailyLeft)
+                      : money(dailyLimit)
+                    : '—'}
+                </h2>
+
+                {isCurrentMonth && daysRemaining > 0 && (
+                  <div className="category" style={{ marginTop: 6, marginBottom: 12 }}>
+                    <div className="category-head">
+                      <span>{msg('Belanja hari ini', 'Spent today')}</span>
+                      <b>
+                        {money(spentToday)}{' '}
+                        <em>
+                          / {money(dailyLimit)} ({todayDailyPct}%)
+                        </em>
+                      </b>
+                    </div>
+                    <div className="progress thin">
+                      <i
+                        className={spentToday > dailyLimit + 0.001 ? 'over' : ''}
+                        style={{ width: Math.min(100, todayDailyPct) + '%' }}
+                      />
+                    </div>
+                  </div>
+                )}
+
                 <p className="muted">
                   {daysRemaining > 0
-                    ? msg(
-                        `${money(Math.max(0, spendableRemaining))} baki untuk ${daysRemaining} hari termasuk hari ini.`,
-                        `${money(Math.max(0, spendableRemaining))} left across ${daysRemaining} day(s) including today.`
-                      )
+                    ? isCurrentMonth
+                      ? msg(
+                          `${money(Math.max(0, spendableRemaining))} baki untuk ${daysRemaining} hari termasuk hari ini.`,
+                          `${money(Math.max(0, spendableRemaining))} left across ${daysRemaining} day(s) including today.`
+                        )
+                      : msg(
+                          `${money(Math.max(0, spendableRemaining))} anggaran untuk ${daysRemaining} hari bulan ini.`,
+                          `${money(Math.max(0, spendableRemaining))} projected across ${daysRemaining} day(s) this month.`
+                        )
                     : msg(
                         'Bulan ini telah berlalu. Pilih bulan semasa atau bulan akan datang.',
                         'This month has passed. Select the current or upcoming month.'
                       )}
                 </p>
+
+                {isCurrentMonth && daysRemaining > 1 && (
+                  <p className="muted" style={{ marginTop: 6, fontSize: 12 }}>
+                    {todayDailyLeft > 0.01 ? (
+                      <span className="green">
+                        •{' '}
+                        {msg(
+                          `Lebihan ${money(todayDailyLeft)} hari ini auto-bawa ke esok (Anggaran esok: ${money(tomorrowEstLimit)}/hari).`,
+                          `Today's ${money(todayDailyLeft)} surplus carries over to tomorrow (Est. tomorrow: ${money(tomorrowEstLimit)}/day).`
+                        )}
+                      </span>
+                    ) : (
+                      <span>
+                        •{' '}
+                        {msg(
+                          `Anggaran had harian esok: ${money(tomorrowEstLimit)}/hari.`,
+                          `Estimated daily allowance tomorrow: ${money(tomorrowEstLimit)}/day.`
+                        )}
+                      </span>
+                    )}
+                  </p>
+                )}
               </div>
             </section>
 
