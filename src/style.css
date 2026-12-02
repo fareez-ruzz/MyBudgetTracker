@@ -1760,3 +1760,34 @@ footer {
     grid-template-columns: 1fr;
   }
 }
+/* --- LIQUID GLASS CUSTOM VALIDATION --- */
+input.input-invalid,
+.glass-select.input-invalid .glass-select-trigger,
+.glass-date-wrap.input-invalid .glass-date-trigger {
+  border-color: var(--red) !important;
+  box-shadow: 0 0 0 3px rgba(251, 113, 133, 0.22) !important;
+  animation: glassShake 0.28s ease;
+}
+
+.glass-field-error {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  padding: 5px 11px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--red);
+  background: rgba(244, 63, 94, 0.14);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(244, 63, 94, 0.35);
+  animation: popUp 0.16s ease;
+}
+
+@keyframes glassShake {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-4px); }
+  75% { transform: translateX(4px); }
+}

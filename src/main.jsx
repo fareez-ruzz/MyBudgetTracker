@@ -918,6 +918,46 @@ function App() {
     const timer = setTimeout(() => setNotice(''), 4000);
     return () => clearTimeout(timer);
   }, [notice]);
+  useEffect(() => {
+    const handleInvalid = e => {
+      e.preventDefault();
+      const el = e.target;
+      if (!(el instanceof HTMLElement)) return;
+
+      el.classList.add('input-invalid');
+      el.focus();
+
+      // Buang tanda merah sebaik pengguna mula menaip
+      const clearErr = () => {
+        el.classList.remove('input-invalid');
+        const next = el.parentElement?.querySelector('.glass-field-error');
+        if (next) next.remove();
+        el.removeEventListener('input', clearErr);
+        el.removeEventListener('change', clearErr);
+      };
+      el.addEventListener('input', clearErr);
+      el.addEventListener('change', clearErr);
+
+      // Cipta mesej kapsul Liquid Glass di bawah input jika belum ada
+      const parent = el.parentElement;
+      if (parent && !parent.querySelector('.glass-field-error')) {
+        const badge = document.createElement('div');
+        badge.className = 'glass-field-error';
+        const customText = el.validity?.valueMissing
+          ? msg('Sila isi ruangan ini.', 'Please fill out this field.')
+          : el.validity?.rangeUnderflow
+          ? msg('Nilai terlalu rendah.', 'Value is too low.')
+          : msg('Sila masukkan nilai yang sah.', 'Please enter a valid value.');
+        badge.textContent = `⚠ ${customText}`;
+        el.insertAdjacentElement('afterend', badge);
+      }
+
+      setNotice(msg('Sila lengkapkan ruangan yang bertanda merah.', 'Please complete the highlighted field.'));
+    };
+
+    document.addEventListener('invalid', handleInvalid, true);
+    return () => document.removeEventListener('invalid', handleInvalid, true);
+  }, [lang]);
 
   useEffect(() => {
     if (!session || !supabase) return;
