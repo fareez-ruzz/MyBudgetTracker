@@ -198,6 +198,9 @@ const TEXT = {
     debtListRecTitle: 'Hutang orang kepada saya (Receivables)',
     debtPayBtn: 'Bayar Separa',
     debtSettleBtn: 'Terima Bayaran',
+    debtAddMoreBtn: '+ Tambah',
+    debtAddMoreTitle: 'Tambah Jumlah Hutang',
+    debtAddMoreSub: 'Jumlah asal dan baki hutang akan dikemas kini secara automatik.',
     debtEmpty: 'Tiada rekod hutang dalam kategori ini.',
     // Savings & Goals
     savTotalAcc: n => `Jumlah dalam ${n} akaun simpanan`,
@@ -385,6 +388,9 @@ const TEXT = {
     debtListRecTitle: 'Debts owed to me (Receivables)',
     debtPayBtn: 'Record Payment',
     debtSettleBtn: 'Receive Payment',
+    debtAddMoreBtn: '+ Add More',
+    debtAddMoreTitle: 'Increase Debt Principal',
+    debtAddMoreSub: 'Original principal and remaining balance will be updated automatically.',
     debtEmpty: 'No debt records in this section.',
     // Savings & Goals
     savTotalAcc: n => `Total in ${n} savings account(s)`,
@@ -1007,6 +1013,9 @@ function App() {
   const [debtPayAmount, setDebtPayAmount] = useState('');
   const [debtPayAccount, setDebtPayAccount] = useState('');
   const [debtPayDate, setDebtPayDate] = useState(todayStr);
+  const [topUpDebtObj, setTopUpDebtObj] = useState(null);
+  const [debtTopUpAmount, setDebtTopUpAmount] = useState('');
+  const [debtTopUpDueDate, setDebtTopUpDueDate] = useState('');
 
   // Manual savings form
   const [saveType, setSaveType] = useState('deposit');
@@ -2047,6 +2056,49 @@ function App() {
   }
 
   async function submitDebtPayment(e) {
+    function openDebtTopUpModal(debt) {
+    setTopUpDebtObj(debt);
+    setDebtTopUpAmount('');
+    setDebtTopUpDueDate(debt.due_date || '');
+  }
+
+  async function submitDebtTopUp(e) {
+    e.preventDefault();
+    if (submitting || !topUpDebtObj) return;
+    const debt = topUpDebtObj;
+    const addAmt = Number(debtTopUpAmount);
+    if (!addAmt || addAmt <= 0) {
+      setNotice(msg('Masukkan amaun tambahan yang sah.', 'Please enter a valid additional amount.'));
+      return;
+    }
+
+    setSubmitting(true);
+    const nextPrincipal = Number((safeNum(debt.principal) + addAmt).toFixed(2));
+    const { error } = await supabase
+      .from('debts')
+      .update({
+        principal: nextPrincipal,
+        due_date: debtTopUpDueDate || null,
+        status: 'active',
+      })
+      .eq('id', debt.id)
+      .eq('user_id', session.user.id);
+
+    setSubmitting(false);
+    if (error) {
+      setNotice(error.message);
+      return;
+    }
+
+    setTopUpDebtObj(null);
+    setNotice(
+      msg(
+        `Jumlah hutang "${debt.title}" ditambah sebanyak ${money(addAmt)} (Jumlah baharu: ${money(nextPrincipal)}).`,
+        `Added ${money(addAmt)} to "${debt.title}" (New principal: ${money(nextPrincipal)}).`
+      )
+    );
+    loadRecords(month);
+  }
     e.preventDefault();
     if (submitting || !payingDebtObj) return;
     const debt = payingDebtObj;
@@ -3220,6 +3272,47 @@ function App() {
       )}
 
       {/* MODAL POPUP: DEBT PARTIAL PAYMENT */}
+      {/* MODAL POPUP: INCREASE DEBT PRINCIPAL (+ ADD MORE) */}
+      {topUpDebtObj && (
+        <div className="modal-overlay" onClick={() => setTopUpDebtObj(null)}>
+          <div className="glass-modal" onClick={e => e.stopPropagation()}>
+            <div className="section-head">
+              <div>
+                <h3>
+                  {t.debtAddMoreTitle} · {topUpDebtObj.title}
+                </h3>
+                <p className="muted">{t.debtAddMoreSub}</p>
+              </div>
+              <button type="button" className="icon-btn" onClick={() => setTopUpDebtObj(null)}>
+                ×
+              </button>
+            </div>
+            <form className="form" onSubmit={submitDebtTopUp}>
+              <label>{msg('Amaun tambahan (RM)', 'Additional amount (RM)')}</label>
+              <input
+                type="number"
+                min="0.01"
+                step="0.01"
+                required
+                autoFocus
+                placeholder="0.00"
+                value={debtTopUpAmount}
+                onChange={e => setDebtTopUpAmount(e.target.value)}
+              />
+              <label>{t.debtDueLbl}</label>
+              <GlassDatePicker value={debtTopUpDueDate} onChange={setDebtTopUpDueDate} lang={lang} allowClear />
+              <div className="auth-actions">
+                <button type="submit" className="primary" disabled={submitting}>
+                  {submitting ? '...' : t.saveChanges}
+                </button>
+                <button type="button" className="secondary" onClick={() => setTopUpDebtObj(null)}>
+                  {t.cancel}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
       {payingDebtObj && (
         <div className="modal-overlay" onClick={() => setPayingDebtObj(null)}>
           <div className="glass-modal" onClick={e => e.stopPropagation()}>
@@ -4439,6 +4532,13 @@ function App() {
                   <h3>{t.debtListPayTitle}</h3>
                   {payableDebts.length ? (
                     payableDebts.map(d => {
+                      <button
+                            type="button"
+                            className="secondary-btn small-btn"
+                            onClick={() => openDebtTopUpModal(d)}
+                          >
+                            {t.debtAddMoreBtn}
+                          </button>
                       const left = Math.max(0, safeNum(d.principal) - safeNum(d.repaid));
                       const pct = safeNum(d.principal) > 0 ? Math.min(100, Math.round((safeNum(d.repaid) / safeNum(d.principal)) * 100)) : 0;
                       return (
@@ -4480,6 +4580,13 @@ function App() {
                   <h3>{t.debtListRecTitle}</h3>
                   {receivableDebts.length ? (
                     receivableDebts.map(d => {
+                      <button
+                            type="button"
+                            className="secondary-btn small-btn"
+                            onClick={() => openDebtTopUpModal(d)}
+                          >
+                            {t.debtAddMoreBtn}
+                          </button>
                       const left = Math.max(0, safeNum(d.principal) - safeNum(d.repaid));
                       const pct = safeNum(d.principal) > 0 ? Math.min(100, Math.round((safeNum(d.repaid) / safeNum(d.principal)) * 100)) : 0;
                       return (
