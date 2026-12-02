@@ -2063,152 +2063,6 @@ function App() {
   }
 
   async function submitDebtPayment(e) {
-    function openDebtTopUpModal(debt) {
-    setTopUpDebtObj(debt);
-    setDebtTopUpAmount('');
-    setDebtTopUpDueDate(debt.due_date || '');
-  }
-
-  async function submitDebtTopUp(e) {
-    function beginEditDebt(debt) {
-    setEditingDebtObj(debt);
-    setEditDebtForm({
-      party_name: debt.party_name || '',
-      title: debt.title || '',
-      principal: String(debt.principal ?? ''),
-      due_date: debt.due_date || '',
-    });
-  }
-
-  async function saveEditDebt(e) {
-    e.preventDefault();
-    if (submitting || !editingDebtObj) return;
-    const party = editDebtForm.party_name.trim();
-    const title = editDebtForm.title.trim();
-    const principal = Number(editDebtForm.principal);
-    if (!party || !title || !principal || principal <= 0) {
-      setNotice(msg('Sila lengkapkan maklumat hutang yang sah.', 'Please enter valid debt details.'));
-      return;
-    }
-
-    setSubmitting(true);
-    const isSettled = safeNum(editingDebtObj.repaid) >= principal - 0.001;
-    const { error } = await supabase
-      .from('debts')
-      .update({
-        party_name: party,
-        title,
-        principal,
-        due_date: editDebtForm.due_date || null,
-        status: isSettled ? 'settled' : 'active',
-      })
-      .eq('id', editingDebtObj.id)
-      .eq('user_id', session.user.id);
-
-    setSubmitting(false);
-    if (error) {
-      setNotice(error.message);
-      return;
-    }
-
-    setEditingDebtObj(null);
-    setNotice(msg(`Rekod hutang "${title}" dikemas kini.`, `Debt record "${title}" updated.`));
-    loadRecords(month);
-  }
-{/* MODAL POPUP: EDIT DEBT RECORD */}
-      {editingDebtObj && (
-        <div className="modal-overlay" onClick={() => setEditingDebtObj(null)}>
-          <div className="glass-modal" onClick={e => e.stopPropagation()}>
-            <div className="section-head">
-              <div>
-                <h3>{msg('Sunting Rekod Hutang', 'Edit Debt Record')}</h3>
-                <p className="muted">{msg('Kemas kini nama, tajuk, jumlah atau tarikh jatuh tempo.', 'Update name, title, principal amount, or due date.')}</p>
-              </div>
-              <button type="button" className="icon-btn" onClick={() => setEditingDebtObj(null)}>
-                ×
-              </button>
-            </div>
-            <form className="form" onSubmit={saveEditDebt}>
-              <label>{t.debtPartyLbl}</label>
-              <input
-                type="text"
-                required
-                autoFocus
-                value={editDebtForm.party_name}
-                onChange={e => setEditDebtForm(f => ({ ...f, party_name: e.target.value }))}
-              />
-              <label>{t.debtTitleLbl}</label>
-              <input
-                type="text"
-                required
-                value={editDebtForm.title}
-                onChange={e => setEditDebtForm(f => ({ ...f, title: e.target.value }))}
-              />
-              <label>{t.debtPrincipalLbl}</label>
-              <input
-                type="number"
-                min="0.01"
-                step="0.01"
-                required
-                value={editDebtForm.principal}
-                onChange={e => setEditDebtForm(f => ({ ...f, principal: e.target.value }))}
-              />
-              <label>{t.debtDueLbl}</label>
-              <GlassDatePicker
-                value={editDebtForm.due_date}
-                onChange={val => setEditDebtForm(f => ({ ...f, due_date: val }))}
-                lang={lang}
-                allowClear
-              />
-              <div className="auth-actions">
-                <button type="submit" className="primary" disabled={submitting}>
-                  {submitting ? '...' : t.saveChanges}
-                </button>
-                <button type="button" className="secondary" onClick={() => setEditingDebtObj(null)}>
-                  {t.cancel}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
-
-    e.preventDefault();
-    if (submitting || !topUpDebtObj) return;
-    const debt = topUpDebtObj;
-    const addAmt = Number(debtTopUpAmount);
-    if (!addAmt || addAmt <= 0) {
-      setNotice(msg('Masukkan amaun tambahan yang sah.', 'Please enter a valid additional amount.'));
-      return;
-    }
-
-    setSubmitting(true);
-    const nextPrincipal = Number((safeNum(debt.principal) + addAmt).toFixed(2));
-    const { error } = await supabase
-      .from('debts')
-      .update({
-        principal: nextPrincipal,
-        due_date: debtTopUpDueDate || null,
-        status: 'active',
-      })
-      .eq('id', debt.id)
-      .eq('user_id', session.user.id);
-
-    setSubmitting(false);
-    if (error) {
-      setNotice(error.message);
-      return;
-    }
-
-    setTopUpDebtObj(null);
-    setNotice(
-      msg(
-        `Jumlah hutang "${debt.title}" ditambah sebanyak ${money(addAmt)} (Jumlah baharu: ${money(nextPrincipal)}).`,
-        `Added ${money(addAmt)} to "${debt.title}" (New principal: ${money(nextPrincipal)}).`
-      )
-    );
-    loadRecords(month);
-  }
     e.preventDefault();
     if (submitting || !payingDebtObj) return;
     const debt = payingDebtObj;
@@ -2262,6 +2116,96 @@ function App() {
     );
     loadRecords(month);
     loadAccounts();
+  }
+
+  function openDebtTopUpModal(debt) {
+    setTopUpDebtObj(debt);
+    setDebtTopUpAmount('');
+    setDebtTopUpDueDate(debt.due_date || '');
+  }
+
+  async function submitDebtTopUp(e) {
+    e.preventDefault();
+    if (submitting || !topUpDebtObj) return;
+    const debt = topUpDebtObj;
+    const addAmt = Number(debtTopUpAmount);
+    if (!addAmt || addAmt <= 0) {
+      setNotice(msg('Masukkan amaun tambahan yang sah.', 'Please enter a valid additional amount.'));
+      return;
+    }
+
+    setSubmitting(true);
+    const nextPrincipal = Number((safeNum(debt.principal) + addAmt).toFixed(2));
+    const { error } = await supabase
+      .from('debts')
+      .update({
+        principal: nextPrincipal,
+        due_date: debtTopUpDueDate || null,
+        status: 'active',
+      })
+      .eq('id', debt.id)
+      .eq('user_id', session.user.id);
+
+    setSubmitting(false);
+    if (error) {
+      setNotice(error.message);
+      return;
+    }
+
+    setTopUpDebtObj(null);
+    setNotice(
+      msg(
+        `Jumlah hutang "${debt.title}" ditambah sebanyak ${money(addAmt)} (Jumlah baharu: ${money(nextPrincipal)}).`,
+        `Added ${money(addAmt)} to "${debt.title}" (New principal: ${money(nextPrincipal)}).`
+      )
+    );
+    loadRecords(month);
+  }
+
+  function beginEditDebt(debt) {
+    setEditingDebtObj(debt);
+    setEditDebtForm({
+      party_name: debt.party_name || '',
+      title: debt.title || '',
+      principal: String(debt.principal ?? ''),
+      due_date: debt.due_date || '',
+    });
+  }
+
+  async function saveEditDebt(e) {
+    e.preventDefault();
+    if (submitting || !editingDebtObj) return;
+    const party = editDebtForm.party_name.trim();
+    const title = editDebtForm.title.trim();
+    const principal = Number(editDebtForm.principal);
+    if (!party || !title || !principal || principal <= 0) {
+      setNotice(msg('Sila lengkapkan maklumat hutang yang sah.', 'Please enter valid debt details.'));
+      return;
+    }
+
+    setSubmitting(true);
+    const isSettled = safeNum(editingDebtObj.repaid) >= principal - 0.001;
+    const { error } = await supabase
+      .from('debts')
+      .update({
+        party_name: party,
+        title,
+        principal,
+        due_date: editDebtForm.due_date || null,
+        status: isSettled ? 'settled' : 'active',
+      })
+      .eq('id', editingDebtObj.id)
+      .eq('user_id', session.user.id);
+
+    setSubmitting(false);
+    if (error) {
+      setNotice(error.message);
+      return;
+    }
+
+    setEditingDebtObj(null);
+    setNotice(msg(`Rekod hutang "${title}" dikemas kini.`, `Debt record "${title}" updated.`));
+    loadRecords(month);
   }
 
   async function removeDebtRecord(id) {
@@ -3416,6 +3360,68 @@ function App() {
                   {submitting ? '...' : t.saveChanges}
                 </button>
                 <button type="button" className="secondary" onClick={() => setTopUpDebtObj(null)}>
+                  {t.cancel}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+      {/* MODAL POPUP: EDIT DEBT RECORD */}
+      {editingDebtObj && (
+        <div className="modal-overlay" onClick={() => setEditingDebtObj(null)}>
+          <div className="glass-modal" onClick={e => e.stopPropagation()}>
+            <div className="section-head">
+              <div>
+                <h3>{msg('Sunting Rekod Hutang', 'Edit Debt Record')}</h3>
+                <p className="muted">
+                  {msg(
+                    'Kemas kini nama, tajuk, jumlah atau tarikh jatuh tempo.',
+                    'Update name, title, principal amount, or due date.'
+                  )}
+                </p>
+              </div>
+              <button type="button" className="icon-btn" onClick={() => setEditingDebtObj(null)}>
+                ×
+              </button>
+            </div>
+            <form className="form" onSubmit={saveEditDebt}>
+              <label>{t.debtPartyLbl}</label>
+              <input
+                type="text"
+                required
+                autoFocus
+                value={editDebtForm.party_name}
+                onChange={e => setEditDebtForm(f => ({ ...f, party_name: e.target.value }))}
+              />
+              <label>{t.debtTitleLbl}</label>
+              <input
+                type="text"
+                required
+                value={editDebtForm.title}
+                onChange={e => setEditDebtForm(f => ({ ...f, title: e.target.value }))}
+              />
+              <label>{t.debtPrincipalLbl}</label>
+              <input
+                type="number"
+                min="0.01"
+                step="0.01"
+                required
+                value={editDebtForm.principal}
+                onChange={e => setEditDebtForm(f => ({ ...f, principal: e.target.value }))}
+              />
+              <label>{t.debtDueLbl}</label>
+              <GlassDatePicker
+                value={editDebtForm.due_date}
+                onChange={val => setEditDebtForm(f => ({ ...f, due_date: val }))}
+                lang={lang}
+                allowClear
+              />
+              <div className="auth-actions">
+                <button type="submit" className="primary" disabled={submitting}>
+                  {submitting ? '...' : t.saveChanges}
+                </button>
+                <button type="button" className="secondary" onClick={() => setEditingDebtObj(null)}>
                   {t.cancel}
                 </button>
               </div>
@@ -4766,8 +4772,7 @@ function App() {
                             className="secondary-btn small-btn"
                             onClick={() => openDebtTopUpModal(d)}
                           >
-                            {t.debtAddMoreBtn}
-                          </button>
+                          
                       const left = Math.max(0, safeNum(d.principal) - safeNum(d.repaid));
                       const pct = safeNum(d.principal) > 0 ? Math.min(100, Math.round((safeNum(d.repaid) / safeNum(d.principal)) * 100)) : 0;
                       return (
