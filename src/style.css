@@ -167,19 +167,15 @@ input:not([type='checkbox']):not([type='file']):focus {
 }
 
 .glass-select-menu {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  min-width: 190px;
+  position: fixed;
   max-height: 240px;
   overflow-y: auto;
-  z-index: 260;
+  z-index: 9999;
   background: var(--glass-bg-strong);
   backdrop-filter: blur(32px) saturate(200%);
   -webkit-backdrop-filter: blur(32px) saturate(200%);
   border: 1px solid var(--glass-border-highlight);
-  box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  box-shadow: 0 22px 48px -12px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.35);
   border-radius: 18px;
   padding: 6px;
   display: flex;
@@ -245,16 +241,14 @@ input:not([type='checkbox']):not([type='file']):focus {
 }
 
 .glass-date-popover {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 0;
+  position: fixed;
   width: 288px;
-  z-index: 270;
+  z-index: 9999;
   background: var(--glass-bg-strong);
   backdrop-filter: blur(34px) saturate(210%);
   -webkit-backdrop-filter: blur(34px) saturate(210%);
   border: 1px solid var(--glass-border-highlight);
-  box-shadow: 0 26px 54px -12px rgba(0, 0, 0, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.38);
+  box-shadow: 0 26px 54px -12px rgba(0, 0, 0, 0.6), inset 0 1px 1px rgba(255, 255, 255, 0.38);
   border-radius: 22px;
   padding: 14px;
   animation: popUp 0.18s cubic-bezier(0.16, 1, 0.3, 1);

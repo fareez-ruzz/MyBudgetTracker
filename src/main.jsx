@@ -1,4 +1,5 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { createClient } from '@supabase/supabase-js';
 import {
@@ -544,18 +545,47 @@ const TNG_LOW_THRESHOLD = 20;
 const MAX_ACCOUNTS = 10;
 const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
 
-/* --- CUSTOM LIQUID GLASS SELECT DROPDOWN --- */
+/* --- CUSTOM LIQUID GLASS SELECT DROPDOWN (PORTAL) --- */
 function GlassSelect({ value, onChange, options, placeholder = 'Select...' }) {
   const [open, setOpen] = useState(false);
+  const [coords, setCoords] = useState({ top: 0, left: 0, width: 200 });
   const ref = useRef(null);
+  const menuRef = useRef(null);
+
+  const updatePos = () => {
+    if (!ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const openUp = spaceBelow < 220 && rect.top > 220;
+    setCoords({
+      top: openUp ? rect.top - 6 : rect.bottom + 6,
+      left: rect.left,
+      width: rect.width,
+      openUp,
+    });
+  };
 
   useEffect(() => {
+    if (!open) return;
+    updatePos();
     const handleOutside = e => {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+      if (
+        ref.current &&
+        !ref.current.contains(e.target) &&
+        (!menuRef.current || !menuRef.current.contains(e.target))
+      ) {
+        setOpen(false);
+      }
     };
+    window.addEventListener('scroll', updatePos, true);
+    window.addEventListener('resize', updatePos);
     document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
-  }, []);
+    return () => {
+      window.removeEventListener('scroll', updatePos, true);
+      window.removeEventListener('resize', updatePos);
+      document.removeEventListener('mousedown', handleOutside);
+    };
+  }, [open]);
 
   const selectedObj = options.find(o => String(o.value) === String(value));
 
@@ -565,38 +595,52 @@ function GlassSelect({ value, onChange, options, placeholder = 'Select...' }) {
         <span>{selectedObj ? selectedObj.label : placeholder}</span>
         <ChevronDown size={15} style={{ opacity: 0.7, flexShrink: 0 }} />
       </button>
-      {open && (
-        <div className="glass-select-menu">
-          {options.map(opt => {
-            const isSel = String(opt.value) === String(value);
-            return (
-              <button
-                type="button"
-                key={opt.value}
-                className={`glass-select-option ${isSel ? 'selected' : ''}`}
-                onClick={() => {
-                  onChange(opt.value);
-                  setOpen(false);
-                }}
-              >
-                <span>{opt.label}</span>
-                {isSel && <Check size={14} />}
-              </button>
-            );
-          })}
-        </div>
-      )}
+      {open &&
+        createPortal(
+          <div
+            ref={menuRef}
+            className="glass-select-menu"
+            style={{
+              left: coords.left,
+              width: Math.max(190, coords.width),
+              ...(coords.openUp
+                ? { bottom: window.innerHeight - coords.top, top: 'auto' }
+                : { top: coords.top }),
+            }}
+          >
+            {options.map(opt => {
+              const isSel = String(opt.value) === String(value);
+              return (
+                <button
+                  type="button"
+                  key={opt.value}
+                  className={`glass-select-option ${isSel ? 'selected' : ''}`}
+                  onClick={() => {
+                    onChange(opt.value);
+                    setOpen(false);
+                  }}
+                >
+                  <span>{opt.label}</span>
+                  {isSel && <Check size={14} />}
+                </button>
+              );
+            })}
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
 
-/* --- CUSTOM LIQUID GLASS DATE PICKER --- */
-function GlassDatePicker({ value, onChange, lang = 'en', openUp = false, allowClear = false }) {
+/* --- CUSTOM LIQUID GLASS DATE PICKER (PORTAL) --- */
+function GlassDatePicker({ value, onChange, lang = 'en', allowClear = false }) {
   const [open, setOpen] = useState(false);
+  const [coords, setCoords] = useState({ top: 0, left: 0, openUp: false });
   const baseIso = value || todayStr();
   const [viewYear, setViewYear] = useState(() => Number(baseIso.slice(0, 4)));
   const [viewMonth, setViewMonth] = useState(() => Number(baseIso.slice(5, 7)) - 1);
   const ref = useRef(null);
+  const popRef = useRef(null);
 
   useEffect(() => {
     if (value && value.length >= 7) {
@@ -605,13 +649,40 @@ function GlassDatePicker({ value, onChange, lang = 'en', openUp = false, allowCl
     }
   }, [value]);
 
+  const updatePos = () => {
+    if (!ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    const spaceBelow = window.innerHeight - rect.bottom;
+    const openUp = spaceBelow < 330 && rect.top > 330;
+    const maxLeft = Math.max(12, window.innerWidth - 300);
+    setCoords({
+      top: openUp ? rect.top - 8 : rect.bottom + 8,
+      left: Math.min(rect.left, maxLeft),
+      openUp,
+    });
+  };
+
   useEffect(() => {
+    if (!open) return;
+    updatePos();
     const handleOutside = e => {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+      if (
+        ref.current &&
+        !ref.current.contains(e.target) &&
+        (!popRef.current || !popRef.current.contains(e.target))
+      ) {
+        setOpen(false);
+      }
     };
+    window.addEventListener('scroll', updatePos, true);
+    window.addEventListener('resize', updatePos);
     document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
-  }, []);
+    return () => {
+      window.removeEventListener('scroll', updatePos, true);
+      window.removeEventListener('resize', updatePos);
+      document.removeEventListener('mousedown', handleOutside);
+    };
+  }, [open]);
 
   const shiftCalMonth = delta => {
     const d = new Date(viewYear, viewMonth + delta, 1);
@@ -635,79 +706,90 @@ function GlassDatePicker({ value, onChange, lang = 'en', openUp = false, allowCl
         <CalendarDays size={15} style={{ opacity: 0.72, flexShrink: 0 }} />
       </button>
 
-      {open && (
-        <div className={`glass-date-popover ${openUp ? 'open-up' : ''}`}>
-          <div className="glass-date-head">
-            <button type="button" className="icon-btn" onClick={() => shiftCalMonth(-1)}>
-              <ChevronLeft size={15} />
-            </button>
-            <b>{monthTitle}</b>
-            <button type="button" className="icon-btn" onClick={() => shiftCalMonth(1)}>
-              <ChevronRight size={15} />
-            </button>
-          </div>
+      {open &&
+        createPortal(
+          <div
+            ref={popRef}
+            className="glass-date-popover"
+            style={{
+              left: coords.left,
+              ...(coords.openUp
+                ? { bottom: window.innerHeight - coords.top, top: 'auto' }
+                : { top: coords.top }),
+            }}
+          >
+            <div className="glass-date-head">
+              <button type="button" className="icon-btn" onClick={() => shiftCalMonth(-1)}>
+                <ChevronLeft size={15} />
+              </button>
+              <b>{monthTitle}</b>
+              <button type="button" className="icon-btn" onClick={() => shiftCalMonth(1)}>
+                <ChevronRight size={15} />
+              </button>
+            </div>
 
-          <div className="glass-date-weekdays">
-            {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(w => (
-              <span key={w}>{w}</span>
-            ))}
-          </div>
+            <div className="glass-date-weekdays">
+              {['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'].map(w => (
+                <span key={w}>{w}</span>
+              ))}
+            </div>
 
-          <div className="glass-date-grid">
-            {Array.from({ length: firstWeekday }, (_, i) => (
-              <span key={'pad_' + i} />
-            ))}
-            {Array.from({ length: totalDays }, (_, i) => {
-              const dNum = i + 1;
-              const iso = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(dNum).padStart(2, '0')}`;
-              const isSelected = iso === value;
-              const isToday = iso === today;
-              return (
+            <div className="glass-date-grid">
+              {Array.from({ length: firstWeekday }, (_, i) => (
+                <span key={'pad_' + i} />
+              ))}
+              {Array.from({ length: totalDays }, (_, i) => {
+                const dNum = i + 1;
+                const iso = `${viewYear}-${String(viewMonth + 1).padStart(2, '0')}-${String(dNum).padStart(2, '0')}`;
+                const isSelected = iso === value;
+                const isToday = iso === today;
+                return (
+                  <button
+                    type="button"
+                    key={iso}
+                    className={`glass-date-cell ${isSelected ? 'selected' : ''} ${isToday && !isSelected ? 'today' : ''}`}
+                    onClick={() => {
+                      onChange(iso);
+                      setOpen(false);
+                    }}
+                  >
+                    {dNum}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="glass-date-foot">
+              {allowClear && value ? (
                 <button
                   type="button"
-                  key={iso}
-                  className={`glass-date-cell ${isSelected ? 'selected' : ''} ${isToday && !isSelected ? 'today' : ''}`}
+                  className="text-btn"
+                  style={{ fontSize: 11.5, color: 'var(--red)' }}
                   onClick={() => {
-                    onChange(iso);
+                    onChange('');
                     setOpen(false);
                   }}
                 >
-                  {dNum}
+                  {lang === 'bm' ? 'Kosongkan' : 'Clear'}
                 </button>
-              );
-            })}
-          </div>
-
-          <div className="glass-date-foot">
-            {allowClear && value ? (
+              ) : (
+                <span />
+              )}
               <button
                 type="button"
                 className="text-btn"
-                style={{ fontSize: 11.5, color: 'var(--red)' }}
+                style={{ fontSize: 11.5 }}
                 onClick={() => {
-                  onChange('');
+                  onChange(today);
                   setOpen(false);
                 }}
               >
-                {lang === 'bm' ? 'Kosongkan' : 'Clear'}
+                {lang === 'bm' ? 'Hari Ini' : 'Today'}
               </button>
-            ) : (
-              <span />
-            )}
-            <button
-              type="button"
-              className="text-btn"
-              style={{ fontSize: 11.5 }}
-              onClick={() => {
-                onChange(today);
-                setOpen(false);
-              }}
-            >
-              {lang === 'bm' ? 'Hari Ini' : 'Today'}
-            </button>
-          </div>
-        </div>
-      )}
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
