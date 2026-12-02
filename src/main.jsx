@@ -117,6 +117,11 @@ const TEXT = {
     recentExpenses: 'Perbelanjaan terkini',
     noExpenses: 'Tiada perbelanjaan direkodkan lagi. Tambah transaksi pertama anda.',
     // Income
+    incRoutingLbl: 'Agihan bajet (70/10/20)',
+    incRouteCurrent: 'Masukkan ke Bajet Bulan Ini',
+    incRouteNext: 'Masukkan ke Bajet Bulan Depan',
+    incRouteNone: 'Jangan Masuk Bajet (Duit Bebas / Random)',
+    incRecurringChk: 'Pendapatan tetap bulanan (Auto-papar setiap bulan)',
     incReceived: 'Diterima',
     incExpected: 'Dijangka',
     incProjected: 'Jumlah unjuran pendapatan',
@@ -307,6 +312,11 @@ const TEXT = {
     recentExpenses: 'Recent expenses',
     noExpenses: 'No expenses recorded yet. Add your first transaction.',
     // Income
+    incRoutingLbl: 'Budget routing (70/10/20)',
+    incRouteCurrent: 'Add to This Month’s Budget',
+    incRouteNext: 'Add to Next Month’s Budget',
+    incRouteNone: 'Exclude from Budget (Extra / Random Cash)',
+    incRecurringChk: 'Monthly fixed income (Auto-appear every month)',
     incReceived: 'Received',
     incExpected: 'Expected',
     incProjected: 'Total projected income',
@@ -478,6 +488,12 @@ const monthEnd = m => {
 const prevMonthStr = m => {
   const [y, mo] = m.split('-').map(Number);
   const d = new Date(y, mo - 2, 1);
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+};
+
+const nextMonthStr = m => {
+  const [y, mo] = m.split('-').map(Number);
+  const d = new Date(y, mo, 1);
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
 };
 
@@ -1022,6 +1038,8 @@ function App() {
   const [incAccount, setIncAccount] = useState('');
   const [incStatus, setIncStatus] = useState('received');
   const [incNote, setIncNote] = useState('');
+  const [incRouting, setIncRouting] = useState('next');
+  const [incIsRecurring, setIncIsRecurring] = useState(false);
 
   // Recurring form & modal edit
   const [recTitle, setRecTitle] = useState('');
@@ -1105,6 +1123,11 @@ function App() {
 
   const savingsGoals = useMemo(() => {
     const list = session?.user?.user_metadata?.savings_goals;
+    return Array.isArray(list) ? list : [];
+  }, [session]);
+
+  const recurringIncomes = useMemo(() => {
+    const list = session?.user?.user_metadata?.recurring_incomes;
     return Array.isArray(list) ? list : [];
   }, [session]);
 
@@ -1371,7 +1394,29 @@ function App() {
     setTx(a.data || []);
     setTng(b.data || []);
     setSavings(c.data || []);
-    setIncomes(d.data || []);
+    let loadedIncomes = d.data || [];
+    if (!d.error && recurringIncomes.length > 0) {
+      const missingTemplates = recurringIncomes.filter(
+        tpl => !loadedIncomes.some(x => x.source_name.toLowerCase() === tpl.source_name.toLowerCase())
+      );
+      if (missingTemplates.length > 0) {
+        const maxDay = monthEnd(m);
+        const rowsToInsert = missingTemplates.map(tpl => ({
+          user_id: uid,
+          source_name: tpl.source_name,
+          amount: safeNum(tpl.amount),
+          received_date: `${m}-${String(Math.min(maxDay, safeNum(tpl.day) || 28)).padStart(2, '0')}`,
+          account_id: tpl.account_id,
+          status: 'expected',
+          note: encodeRoutingTag(tpl.note || '', tpl.routing || 'next'),
+        }));
+        const ins = await supabase.from('income_entries').insert(rowsToInsert).select();
+        if (!ins.error && ins.data) {
+          loadedIncomes = [...ins.data, ...loadedIncomes];
+        }
+      }
+    }
+    setIncomes(loadedIncomes);
     setRecurring(e.data || []);
     if (!debtRes.error) {
       setDebts(debtRes.data || []);
@@ -1785,17 +1830,80 @@ function App() {
     loadAccounts();
   }
 
+  async function applyIncomeToBudget(targetMonth, addVal) {
+    if (!addVal || addVal <= 0) return;
+    const { data: existing } = await supabase
+      .from('monthly_budgets')
+      .select('*')
+      .eq('user_id', session.user.id)
+      .eq('month', targetMonth)
+      .maybeSingle();
+
+    const base = existing
+      ? {
+          income: safeNum(existing.income),
+          needs_pct: safeNum(existing.needs_pct ?? 70),
+          wants_pct: safeNum(existing.wants_pct ?? 10),
+          savings_pct: safeNum(existing.savings_pct ?? 20),
+          workdays: safeNum(existing.workdays ?? 23),
+          categories: Array.isArray(existing.categories) ? existing.categories : defaultCategories(15, 23),
+        }
+      : {
+          income: 0,
+          needs_pct: 70,
+          wants_pct: 10,
+          savings_pct: 20,
+          workdays: 23,
+          categories: defaultCategories(15, 23),
+        };
+
+    const nextIncome = Number((base.income + addVal).toFixed(2));
+    await supabase.from('monthly_budgets').upsert(
+      {
+        user_id: session.user.id,
+        month: targetMonth,
+        ...base,
+        income: nextIncome,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: 'user_id,month' }
+    );
+
+    if (targetMonth === month) {
+      loadBudget(month);
+    }
+  }
+
+  const encodeRoutingTag = (rawNote, routing) => {
+    const clean = (rawNote || '').replace(/\s*\[ROUTE:(current|next|none)\]/g, '').trim();
+    return `${clean} [ROUTE:${routing}]`.trim();
+  };
+
+  const parseRoutingTag = rawNote => {
+    const m = (rawNote || '').match(/\[ROUTE:(current|next|none)\]/);
+    return m ? m[1] : 'none';
+  };
+
+  const cleanIncomeNote = rawNote =>
+    (rawNote || '').replace(/\s*\[ROUTE:(current|next|none)\]/g, '').trim();
+
   async function addIncome(e) {
     e.preventDefault();
     if (submitting) return;
     const src = incSource.trim();
     const val = Number(incAmount);
     if (!src || !val || val <= 0 || !incAccount) {
-      setNotice(msg('Sila isi sumber pendapatan, amaun sah dan akaun penerima.', 'Please fill in source, valid amount, and destination account.'));
+      setNotice(
+        msg(
+          'Sila isi sumber pendapatan, amaun sah dan akaun penerima.',
+          'Please fill in source, valid amount, and destination account.'
+        )
+      );
       return;
     }
 
     setSubmitting(true);
+    const taggedNote = encodeRoutingTag(incNote, incRouting);
     const { data, error } = await supabase
       .from('income_entries')
       .insert({
@@ -1805,7 +1913,7 @@ function App() {
         received_date: date,
         account_id: incAccount,
         status: incStatus,
-        note: incNote,
+        note: taggedNote,
       })
       .select()
       .single();
@@ -1816,7 +1924,27 @@ function App() {
       return;
     }
 
+    if (incIsRecurring) {
+      const dayOfMonth = Number(date.slice(8, 10)) || 28;
+      const filtered = recurringIncomes.filter(r => r.source_name.toLowerCase() !== src.toLowerCase());
+      await updateUserMeta({
+        recurring_incomes: [
+          ...filtered,
+          {
+            id: 'rinc_' + Date.now(),
+            source_name: src,
+            amount: val,
+            account_id: incAccount,
+            day: dayOfMonth,
+            routing: incRouting,
+            note: cleanIncomeNote(incNote),
+          },
+        ],
+      });
+    }
+
     if (incStatus === 'received') {
+      const cleanNote = cleanIncomeNote(incNote);
       const { error: ledgerError } = await supabase.from('account_entries').insert({
         user_id: session.user.id,
         account_id: incAccount,
@@ -1824,7 +1952,7 @@ function App() {
         entry_type: 'credit',
         source_type: 'income',
         source_id: data.id,
-        note: incNote ? `${src} · ${incNote}` : src,
+        note: cleanNote ? `${src} · ${cleanNote}` : src,
         entry_date: date,
       });
 
@@ -1834,18 +1962,35 @@ function App() {
         setNotice(msg('Gagal kreditkan ke lejar akaun: ', 'Failed to credit account ledger: ') + ledgerError.message);
         return;
       }
+
+      if (incRouting === 'current') {
+        await applyIncomeToBudget(month, val);
+      } else if (incRouting === 'next') {
+        await applyIncomeToBudget(nextMonthStr(month), val);
+      }
     }
 
     setIncSource('');
     setIncAmount('');
     setIncNote('');
+    setIncIsRecurring(false);
     setSubmitting(false);
     setNotice(
       incStatus === 'received'
-        ? msg(
-            `Pendapatan "${src}" (${money(val)}) diterima dan dikreditkan ke akaun!`,
-            `Income "${src}" (${money(val)}) received and credited to account!`
-          )
+        ? incRouting === 'next'
+          ? msg(
+              `"${src}" (${money(val)}) masuk akaun & ditambah ke Bajet Bulan Depan (${nextMonthStr(month)})!`,
+              `"${src}" (${money(val)}) credited & added to Next Month's Budget (${nextMonthStr(month)})!`
+            )
+          : incRouting === 'current'
+          ? msg(
+              `"${src}" (${money(val)}) masuk akaun & ditambah ke Bajet Bulan Ini!`,
+              `"${src}" (${money(val)}) credited & added to This Month's Budget!`
+            )
+          : msg(
+              `"${src}" (${money(val)}) masuk akaun sebagai Duit Bebas (tidak ubah bajet).`,
+              `"${src}" (${money(val)}) credited as Extra Cash (budget unchanged).`
+            )
         : msg(
             `Pendapatan dijangka "${src}" (${money(val)}) direkodkan.`,
             `Expected income "${src}" (${money(val)}) recorded.`
@@ -1871,6 +2016,7 @@ function App() {
       return;
     }
 
+    const cleanNote = cleanIncomeNote(item.note);
     const { error: ledgerError } = await supabase.from('account_entries').insert({
       user_id: session.user.id,
       account_id: item.account_id,
@@ -1878,7 +2024,7 @@ function App() {
       entry_type: 'credit',
       source_type: 'income',
       source_id: item.id,
-      note: item.note ? `${item.source_name} · ${item.note}` : item.source_name,
+      note: cleanNote ? `${item.source_name} · ${cleanNote}` : item.source_name,
       entry_date: date,
     });
 
@@ -1889,12 +2035,30 @@ function App() {
       return;
     }
 
+    const route = parseRoutingTag(item.note);
+    const val = safeNum(item.amount);
+    if (route === 'current') {
+      await applyIncomeToBudget(month, val);
+    } else if (route === 'next') {
+      await applyIncomeToBudget(nextMonthStr(month), val);
+    }
+
     setSubmitting(false);
     setNotice(
-      msg(
-        `"${item.source_name}" (${money(item.amount)}) disahkan diterima dan dikreditkan ke akaun!`,
-        `"${item.source_name}" (${money(item.amount)}) confirmed received and credited!`
-      )
+      route === 'next'
+        ? msg(
+            `"${item.source_name}" (${money(val)}) diterima & terus ditambah ke Bajet Bulan Depan (${nextMonthStr(month)})!`,
+            `"${item.source_name}" (${money(val)}) received & added to Next Month's Budget (${nextMonthStr(month)})!`
+          )
+        : route === 'current'
+        ? msg(
+            `"${item.source_name}" (${money(val)}) diterima & terus ditambah ke Bajet Bulan Ini!`,
+            `"${item.source_name}" (${money(val)}) received & added to This Month's Budget!`
+          )
+        : msg(
+            `"${item.source_name}" (${money(val)}) disahkan diterima dan dikreditkan ke akaun!`,
+            `"${item.source_name}" (${money(val)}) confirmed received and credited!`
+          )
     );
     loadRecords(month);
     loadAccounts();
@@ -3670,7 +3834,7 @@ function App() {
                     required
                     value={incSource}
                     onChange={e => setIncSource(e.target.value)}
-                    placeholder="e.g. Salary, Allowance, Freelance"
+                    placeholder="e.g. Gaji, Faedah Perkeso, Duit Pama"
                   />
                   <label>{t.incAmountLbl}</label>
                   <input
@@ -3693,14 +3857,43 @@ function App() {
                       { value: 'expected', label: t.incStatusExp },
                     ]}
                   />
+                  <label>{t.incRoutingLbl}</label>
+                  <GlassSelect
+                    value={incRouting}
+                    onChange={setIncRouting}
+                    options={[
+                      { value: 'next', label: t.incRouteNext },
+                      { value: 'current', label: t.incRouteCurrent },
+                      { value: 'none', label: t.incRouteNone },
+                    ]}
+                  />
                   <label>{t.incDateLbl}</label>
                   <GlassDatePicker value={date} onChange={setDate} lang={lang} />
                   <label>{t.incNoteLbl}</label>
                   <input
                     value={incNote}
                     onChange={e => setIncNote(e.target.value)}
-                    placeholder="e.g. Monthly salary"
+                    placeholder="e.g. Gaji bulanan / Duit belanja"
                   />
+                  <label
+                    style={{
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 10,
+                      fontSize: 13,
+                      cursor: 'pointer',
+                      marginTop: 14,
+                      color: 'var(--text-main)',
+                    }}
+                  >
+                    <input
+                      type="checkbox"
+                      style={{ width: 16, height: 16 }}
+                      checked={incIsRecurring}
+                      onChange={e => setIncIsRecurring(e.target.checked)}
+                    />
+                    {t.incRecurringChk}
+                  </label>
                   <button className="primary" disabled={submitting}>
                     <Plus size={17} /> {submitting ? '...' : t.incSaveBtn}
                   </button>
@@ -3735,43 +3928,55 @@ function App() {
                   )}
                 </div>
                 {incomes.length ? (
-                  incomes.map(item => (
-                    <div className="recent" key={item.id}>
-                      <div>
-                        <div className="income-row-title">
-                          <b>{item.source_name}</b>
-                          <span className={`badge ${item.status}`}>
-                            {item.status === 'received' ? 'RECEIVED' : 'EXPECTED'}
-                          </span>
+                  incomes.map(item => {
+                    const route = parseRoutingTag(item.note);
+                    const displayNote = cleanIncomeNote(item.note);
+                    const routeLabel =
+                      route === 'next'
+                        ? msg('→ BAJET BULAN DEPAN', '→ NEXT MONTH BUDGET')
+                        : route === 'current'
+                        ? msg('→ BAJET BULAN INI', '→ THIS MONTH BUDGET')
+                        : msg('DUIT BEBAS', 'EXTRA CASH');
+
+                    return (
+                      <div className="recent" key={item.id}>
+                        <div>
+                          <div className="income-row-title">
+                            <b>{item.source_name}</b>
+                            <span className={`badge ${item.status}`}>
+                              {item.status === 'received' ? 'RECEIVED' : 'EXPECTED'}
+                            </span>
+                            <span className="badge auto-tag">{routeLabel}</span>
+                          </div>
+                          <small>
+                            {item.received_date} ·{' '}
+                            {accounts.find(a => a.id === item.account_id)?.name || 'Account'}
+                            {displayNote ? ' · ' + displayNote : ''}
+                          </small>
                         </div>
-                        <small>
-                          {item.received_date} ·{' '}
-                          {accounts.find(a => a.id === item.account_id)?.name || 'Account'}
-                          {item.note ? ' · ' + item.note : ''}
-                        </small>
-                      </div>
-                      <strong className={item.status === 'received' ? 'green' : ''}>
-                        +{money(item.amount)}
-                      </strong>
-                      {item.status === 'expected' && (
+                        <strong className={item.status === 'received' ? 'green' : ''}>
+                          +{money(item.amount)}
+                        </strong>
+                        {item.status === 'expected' && (
+                          <button
+                            type="button"
+                            className="secondary-btn small-btn"
+                            disabled={submitting}
+                            onClick={() => markIncomeReceived(item)}
+                          >
+                            Mark Received
+                          </button>
+                        )}
                         <button
-                          type="button"
-                          className="secondary-btn small-btn"
-                          disabled={submitting}
-                          onClick={() => markIncomeReceived(item)}
+                          className="icon-btn"
+                          onClick={() => removeIncome(item.id)}
+                          title="Delete"
                         >
-                          Mark Received
+                          <Trash2 size={15} />
                         </button>
-                      )}
-                      <button
-                        className="icon-btn"
-                        onClick={() => removeIncome(item.id)}
-                        title="Delete"
-                      >
-                        <Trash2 size={15} />
-                      </button>
-                    </div>
-                  ))
+                      </div>
+                    );
+                  })
                 ) : (
                   <p className="muted empty">{t.incEmpty}</p>
                 )}
