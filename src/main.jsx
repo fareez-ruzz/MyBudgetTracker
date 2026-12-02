@@ -2179,7 +2179,7 @@ function App() {
     setMonth(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`);
   };
 
-  if (!session)
+if (!session)
     return (
       <div className="auth-wrap">
         <div className="auth-card">
@@ -2187,28 +2187,11 @@ function App() {
             <div className="logo">
               <Wallet size={23} />
             </div>
-            <div className="auth-controls">
-              <button type="button" className="lang-toggle" onClick={toggleLang}>
-                <Globe size={14} /> {lang === 'bm' ? 'EN' : 'BM'}
-              </button>
-              <button type="button" className="theme-toggle" onClick={toggleTheme}>
-                {theme === 'night' ? <Sun size={15} /> : <Moon size={15} />}
-                {theme === 'night' ? t.lightMode : t.nightMode}
-              </button>
-            </div>
           </div>
           <p className="eyebrow">{t.eyebrow}</p>
           <h1>
             My Budget<span> Tracker</span>
           </h1>
-          <p className="muted">{t.authSub}</p>
-          <label>{t.usernameLabel}</label>
-          <input
-            value={usernameInput}
-            onChange={e => setUsernameInput(e.target.value)}
-            type="text"
-            placeholder={t.usernamePlaceholder}
-          />
           <label>Email</label>
           <input value={email} onChange={e => setEmail(e.target.value)} type="email" placeholder="you@email.com" />
           <label>Password</label>
@@ -2227,12 +2210,6 @@ function App() {
             </button>
           </div>
           {authMsg && <p className="notice">{authMsg}</p>}
-          <p className="tiny">
-            {msg(
-              'Cloud storage menggunakan Supabase. Akaun anda hanya boleh membaca rekod sendiri.',
-              'Powered by Supabase Cloud. Your account can only access your own records.'
-            )}
-          </p>
         </div>
       </div>
     );
