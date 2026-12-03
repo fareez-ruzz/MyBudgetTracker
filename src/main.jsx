@@ -1577,18 +1577,31 @@ async function auth(mode) {
     }
     setAuthBusy(true);
     setAuthMsg('');
-    const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
-      redirectTo: window.location.origin,
-    });
-    setAuthBusy(false);
+    isManualLoginRef.current = true;
+    const r =
+      mode === 'signup'
+        ? await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              data: {
+                username: email.split('@')[0],
+                accepted_legal_version: LEGAL_VERSION,
+                accepted_legal_at: new Date().toISOString(),
+              },
+            },
+          })
+        : await supabase.auth.signInWithPassword({ email, password });
+    if (r.error) {
+      isManualLoginRef.current = false;
+    }
     setAuthMsg(
-      error
-        ? error.message
-        : msg(
-            `Pautan tetapan semula kata laluan telah dihantar ke ${cleanEmail}. Semak Inbox atau Spam anda.`,
-            `Password reset link sent to ${cleanEmail}. Please check your Inbox or Spam folder.`
-          )
+      r.error?.message ||
+        (mode === 'signup'
+          ? msg('Semak email untuk pengesahan akaun.', 'Check your email to confirm your account.')
+          : msg('Berjaya log masuk.', 'Signed in successfully.'))
     );
+    setAuthBusy(false);
   }
 
   async function handleSaveNewPassword(e) {
