@@ -1552,48 +1552,25 @@ function App() {
     }
   }
 
-  async function auth(mode) {
+async function auth(mode) {
     if (!supabase) {
       setAuthMsg(msg('Cloud belum disambungkan. Semak fail .env.', 'Cloud not connected. Check .env file.'));
       return;
     }
-    setAuthBusy(true);
-    setAuthMsg('');
-    isManualLoginRef.current = true;
-    const r =
-      mode === 'signup'
-        ? await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-              data: {
-                username: email.split('@')[0],
-                accepted_legal_version: LEGAL_VERSION,
-                accepted_legal_at: new Date().toISOString(),
-              },
-            },
-          })
-        : await supabase.auth.signInWithPassword({ email, password });
-    if (r.error) {
-      isManualLoginRef.current = false;
-    }
-    setAuthMsg(
-      r.error?.message ||
-        (mode === 'signup'
-          ? msg('Semak email untuk pengesahan akaun.', 'Check your email to confirm your account.')
-          : msg('Berjaya log masuk.', 'Signed in successfully.'))
-    );
-    setAuthBusy(false);
-  }
-
-  async function handleForgotPassword() {
-    if (!supabase) return;
-    const cleanEmail = email.trim();
-    if (!cleanEmail) {
+    if (!email.trim() || !password) {
       setAuthMsg(
         msg(
-          'Sila masukkan alamat e-mel anda di atas dahulu, kemudian klik Lupa kata laluan.',
-          'Please enter your email address above first, then click Forgot password.'
+          'Sila masukkan alamat e-mel dan kata laluan (minimum 6 aksara).',
+          'Please enter your email address and password (minimum 6 characters).'
+        )
+      );
+      return;
+    }
+    if (password.length < 6) {
+      setAuthMsg(
+        msg(
+          'Kata laluan mestilah sekurang-kurangnya 6 aksara.',
+          'Password must be at least 6 characters long.'
         )
       );
       return;
