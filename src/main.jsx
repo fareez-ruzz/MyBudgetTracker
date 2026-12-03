@@ -3271,6 +3271,13 @@ function App() {
   const spentDiff = spent - prevStats.spent;
   const spentDiffPct = prevStats.spent > 0 ? Math.round((spentDiff / prevStats.spent) * 100) : null;
 
+  const totalSpentPct = budget.income > 0 ? Math.round((spent / budget.income) * 100) : 0;
+  const elapsedDaysPct = isCurrentMonth
+    ? Math.round((new Date().getDate() / Math.max(1, daysInSelectedMonth)) * 100)
+    : 100;
+  const isSpendingFast = isCurrentMonth && budget.income > 0 && totalSpentPct > elapsedDaysPct + 12;
+  const totalCommitmentsDueMonth = unpaidUpcomingRecurringMonth + duePayableDebtsMonth;
+
   const chartGridColor = theme === 'light' ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.08)';
   const chartAxisColor = theme === 'light' ? '#475569' : '#94a3b8';
   const chartFillColor = theme === 'light' ? '#4f46e5' : '#7c8cff';
@@ -4434,7 +4441,13 @@ function App() {
                   <span>
                     {monthLabel} {t.totalBudget}
                   </span>
-                  <span className="status">70 / 10 / 20 PLAN</span>
+                  <span className={`status ${isSpendingFast ? 'unsaved' : ''}`}>
+                    {budget.income > 0
+                      ? `${totalSpentPct}% ${msg('DIGUNAKAN', 'USED')} · ${
+                          isSpendingFast ? msg('BELANJA LAJU', 'SPENDING FAST') : 'ON TRACK'
+                        }`
+                      : '70 / 10 / 20'}
+                  </span>
                 </div>
                 <h2>{money(budget.income)}</h2>
                 <div className="progress">
@@ -4469,26 +4482,18 @@ function App() {
             </section>
 
             <section className="stat-grid overview-stats">
-              <div className="panel stat">
-                <div className="section-head">
-                  <div className="stat-icon">
-                    <Vault size={18} />
-                  </div>
-                  {isSavingsTargetMet && <span className="badge savings-tag">{t.achievedBadge}</span>}
-                </div>
-                <span className="muted">{t.savingsAchieved}</span>
-                <b>
-                  {money(effectiveSavingsAchieved)} / {money(savingsLimit)}
-                </b>
-              </div>
-              <Stat label={t.wantsLeft} value={money(wantsLimit - wantsSpent)} icon={Wallet} />
-              <Stat label={t.unallocatedNeeds} value={money(needsLimit - categoryTotal)} icon={ShieldAlert} />
-              <Stat
-                label={`${tngAccountObj?.name || 'TNG'} balance`}
-                value={money(tngBalance)}
-                icon={TrainFront}
-              />
               <Stat label={t.totalAccounts} value={money(totalAccountBalance)} icon={Landmark} />
+              <Stat label={t.unallocatedNeeds} value={money(needsLimit - categoryTotal)} icon={Wallet} />
+              <Stat
+                label={msg('Komitmen belum bayar', 'Unpaid bills & debts')}
+                value={money(totalCommitmentsDueMonth)}
+                icon={CalendarClock}
+              />
+              <Stat
+                label={msg('Anggaran baki hujung bulan', 'Est. month-end cash')}
+                value={money(forecastMonthEndBalance)}
+                icon={TrendingUp}
+              />
             </section>
 
             {dueOrOverdueRecurring.length > 0 && (
@@ -4571,11 +4576,21 @@ function App() {
 
             <section className="content-grid">
               <div className="panel">
-                <h3>{t.budgetHealth}</h3>
-                <p className="muted">{t.budgetHealthSub}</p>
+                <div className="section-head">
+                  <div>
+                    <h3>{t.budgetHealth}</h3>
+                    <p className="muted">{t.budgetHealthSub}</p>
+                  </div>
+                  {isSavingsTargetMet && <span className="badge savings-tag">20% {t.achievedBadge}</span>}
+                </div>
                 <div className="category">
                   <div className="category-head">
-                    <span>Needs (70%)</span>
+                    <span>
+                      Needs (70%) ·{' '}
+                      <em className={remaining < 0 ? 'red' : ''}>
+                        {money(Math.max(0, remaining))} {msg('berbaki', 'left')}
+                      </em>
+                    </span>
                     <b>
                       {money(needsSpent)} <em>/ {money(needsLimit)} ({needsHealthPct}%)</em>
                     </b>
@@ -4589,7 +4604,12 @@ function App() {
                 </div>
                 <div className="category">
                   <div className="category-head">
-                    <span>Wants (10%)</span>
+                    <span>
+                      Wants (10%) ·{' '}
+                      <em className={wantsLimit - wantsSpent < 0 ? 'red' : ''}>
+                        {money(Math.max(0, wantsLimit - wantsSpent))} {msg('berbaki', 'left')}
+                      </em>
+                    </span>
                     <b>
                       {money(wantsSpent)} <em>/ {money(wantsLimit)} ({wantsHealthPct}%)</em>
                     </b>
@@ -4603,9 +4623,7 @@ function App() {
                 </div>
                 <div className="category">
                   <div className="category-head">
-                    <span>
-                      Savings (20%) {isSavingsTargetMet ? `· ${t.achievedBadge}` : ''}
-                    </span>
+                    <span>Savings (20%)</span>
                     <b>
                       {money(effectiveSavingsAchieved)} <em>/ {money(savingsLimit)} ({savingsProgressPct}%)</em>
                     </b>
