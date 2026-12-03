@@ -15,6 +15,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Download,
+  Eye,
+  EyeOff,
   FileSpreadsheet,
   FileText,
   Globe,
@@ -943,8 +945,13 @@ function App() {
   const toggleLang = () => setLang(l => (l === 'bm' ? 'en' : 'bm'));
 
   const [session, setSession] = useState(null);
+  const [authView, setAuthView] = useState('login');
+  const [signupUsername, setSignupUsername] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [authBusy, setAuthBusy] = useState(false);
   const [authMsg, setAuthMsg] = useState('');
 
@@ -1552,7 +1559,15 @@ function App() {
     }
   }
 
-  async function auth(mode) {
+  const switchAuthView = nextView => {
+    setAuthView(nextView);
+    setAuthMsg('');
+    setShowPassword(false);
+    setShowConfirmPassword(false);
+  };
+
+  async function handleLoginSubmit(e) {
+    e.preventDefault();
     if (!supabase) {
       setAuthMsg(msg('Cloud belum disambungkan. Semak fail .env.', 'Cloud not connected. Check .env file.'));
       return;
@@ -1560,13 +1575,42 @@ function App() {
     if (!email.trim() || !password) {
       setAuthMsg(
         msg(
-          'Sila masukkan alamat e-mel dan kata laluan (minimum 6 aksara).',
-          'Please enter your email address and password (minimum 6 characters).'
+          'Sila masukkan alamat e-mel dan kata laluan anda.',
+          'Please enter your email address and password.'
         )
       );
       return;
     }
-    if (password.length < 6) {
+    setAuthBusy(true);
+    setAuthMsg('');
+    isManualLoginRef.current = true;
+    const r = await supabase.auth.signInWithPassword({ email: email.trim(), password });
+    if (r.error) {
+      isManualLoginRef.current = false;
+      setAuthMsg(r.error.message);
+    } else {
+      setAuthMsg(msg('Berjaya log masuk.', 'Signed in successfully.'));
+    }
+    setAuthBusy(false);
+  }
+
+  async function handleSignupSubmit(e) {
+    e.preventDefault();
+    if (!supabase) {
+      setAuthMsg(msg('Cloud belum disambungkan. Semak fail .env.', 'Cloud not connected. Check .env file.'));
+      return;
+    }
+    const cleanUser = signupUsername.trim();
+    const cleanEmail = email.trim();
+    if (!cleanUser) {
+      setAuthMsg(msg('Sila masukkan username anda.', 'Please enter your username.'));
+      return;
+    }
+    if (!cleanEmail) {
+      setAuthMsg(msg('Sila masukkan alamat e-mel anda.', 'Please enter your email address.'));
+      return;
+    }
+    if (!password || password.length < 6) {
       setAuthMsg(
         msg(
           'Kata laluan mestilah sekurang-kurangnya 6 aksara.',
@@ -1575,43 +1619,51 @@ function App() {
       );
       return;
     }
+    if (password !== confirmPassword) {
+      setAuthMsg(
+        msg(
+          'Kata laluan dan pengesahan kata laluan tidak sepadan.',
+          'Password and confirm password do not match.'
+        )
+      );
+      return;
+    }
     setAuthBusy(true);
     setAuthMsg('');
     isManualLoginRef.current = true;
-    const r =
-      mode === 'signup'
-        ? await supabase.auth.signUp({
-            email,
-            password,
-            options: {
-              data: {
-                username: email.split('@')[0],
-                accepted_legal_version: LEGAL_VERSION,
-                accepted_legal_at: new Date().toISOString(),
-              },
-            },
-          })
-        : await supabase.auth.signInWithPassword({ email, password });
+    const r = await supabase.auth.signUp({
+      email: cleanEmail,
+      password,
+      options: {
+        data: {
+          username: cleanUser,
+          accepted_legal_version: LEGAL_VERSION,
+          accepted_legal_at: new Date().toISOString(),
+        },
+      },
+    });
     if (r.error) {
       isManualLoginRef.current = false;
+      setAuthMsg(r.error.message);
+    } else {
+      setAuthMsg(
+        r.data?.session
+          ? msg('Akaun berjaya didaftarkan! Selamat datang.', 'Account created successfully! Welcome.')
+          : msg('Akaun dicipta! Semak e-mel anda untuk pengesahan.', 'Account created! Please check your email to confirm.')
+      );
     }
-    setAuthMsg(
-      r.error?.message ||
-        (mode === 'signup'
-          ? msg('Semak email untuk pengesahan akaun.', 'Check your email to confirm your account.')
-          : msg('Berjaya log masuk.', 'Signed in successfully.'))
-    );
     setAuthBusy(false);
   }
 
-  async function handleForgotPassword() {
+  async function handleForgotSubmit(e) {
+    e.preventDefault();
     if (!supabase) return;
     const cleanEmail = email.trim();
     if (!cleanEmail) {
       setAuthMsg(
         msg(
-          'Sila masukkan alamat e-mel anda di atas dahulu, kemudian klik Lupa kata laluan.',
-          'Please enter your email address above first, then click Forgot password.'
+          'Sila masukkan alamat e-mel berdaftar anda untuk menerima pautan tetapan semula.',
+          'Please enter your registered email address to receive the reset link.'
         )
       );
       return;
@@ -3602,34 +3654,149 @@ function App() {
           <h1>
             My Budget<span> Tracker</span>
           </h1>
-          <label>Email</label>
-          <input value={email} onChange={e => setEmail(e.target.value)} type="email" placeholder="you@email.com" />
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14, marginBottom: 6 }}>
-            <label style={{ margin: 0 }}>Password</label>
-            <button
-              type="button"
-              className="text-btn"
-              style={{ fontSize: 11.5 }}
-              disabled={authBusy}
-              onClick={handleForgotPassword}
-            >
-              {msg('Lupa kata laluan?', 'Forgot password?')}
-            </button>
-          </div>
-          <input
-            value={password}
-            onChange={e => setPassword(e.target.value)}
-            type="password"
-            placeholder="Minimum 6 characters"
-          />
-          <div className="auth-actions">
-            <button disabled={authBusy} onClick={() => auth('login')}>
-              {t.loginBtn}
-            </button>
-            <button className="secondary" disabled={authBusy} onClick={() => auth('signup')}>
-              {t.signupBtn}
-            </button>
-          </div>
+
+          {authView === 'login' && (
+            <form onSubmit={handleLoginSubmit} noValidate>
+              <label>Email</label>
+              <input
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                type="email"
+                autoComplete="email"
+                placeholder="you@email.com"
+              />
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14, marginBottom: 6 }}>
+                <label style={{ margin: 0 }}>{msg('Kata Laluan', 'Password')}</label>
+                <button
+                  type="button"
+                  className="text-btn"
+                  style={{ fontSize: 11.5 }}
+                  onClick={() => switchAuthView('forgot')}
+                >
+                  {msg('Lupa kata laluan?', 'Forgot password?')}
+                </button>
+              </div>
+              <div className="password-field">
+                <input
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="current-password"
+                  placeholder={msg('Masukkan kata laluan', 'Enter your password')}
+                />
+                <button
+                  type="button"
+                  className="password-toggle-btn"
+                  onClick={() => setShowPassword(s => !s)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  title={showPassword ? msg('Sembunyi kata laluan', 'Hide password') : msg('Lihat kata laluan', 'Show password')}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+              <div className="auth-actions">
+                <button type="submit" disabled={authBusy}>
+                  {authBusy ? '...' : t.loginBtn}
+                </button>
+                <button type="button" className="secondary" disabled={authBusy} onClick={() => switchAuthView('signup')}>
+                  {t.signupBtn}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {authView === 'signup' && (
+            <form onSubmit={handleSignupSubmit} noValidate>
+              <label>{msg('Nama Paparan (Username)', 'Username')}</label>
+              <input
+                value={signupUsername}
+                onChange={e => setSignupUsername(e.target.value)}
+                type="text"
+                autoComplete="username"
+                placeholder={msg('cth. Areezwan', 'e.g. Areezwan')}
+              />
+              <label>Email</label>
+              <input
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                type="email"
+                autoComplete="email"
+                placeholder="you@email.com"
+              />
+              <label>{msg('Kata Laluan (Min 6 aksara)', 'Password (Min 6 characters)')}</label>
+              <div className="password-field">
+                <input
+                  value={password}
+                  onChange={e => setPassword(e.target.value)}
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  placeholder="Minimum 6 characters"
+                />
+                <button
+                  type="button"
+                  className="password-toggle-btn"
+                  onClick={() => setShowPassword(s => !s)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                >
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+              <label>{msg('Sahkan Kata Laluan', 'Confirm Password')}</label>
+              <div className="password-field">
+                <input
+                  value={confirmPassword}
+                  onChange={e => setConfirmPassword(e.target.value)}
+                  type={showConfirmPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  placeholder={msg('Taip semula kata laluan', 'Re-enter password')}
+                />
+                <button
+                  type="button"
+                  className="password-toggle-btn"
+                  onClick={() => setShowConfirmPassword(s => !s)}
+                  aria-label={showConfirmPassword ? 'Hide confirm password' : 'Show confirm password'}
+                >
+                  {showConfirmPassword ? <EyeOff size={16} /> : <Eye size={16} />}
+                </button>
+              </div>
+              <div className="auth-actions">
+                <button type="submit" disabled={authBusy}>
+                  {authBusy ? '...' : msg('Daftar Akaun', 'Create Account')}
+                </button>
+                <button type="button" className="secondary" disabled={authBusy} onClick={() => switchAuthView('login')}>
+                  {msg('Kembali Log Masuk', 'Back to Log In')}
+                </button>
+              </div>
+            </form>
+          )}
+
+          {authView === 'forgot' && (
+            <form onSubmit={handleForgotSubmit} noValidate>
+              <p className="muted" style={{ fontSize: 12.5, marginBottom: 4 }}>
+                {msg(
+                  'Masukkan alamat e-mel akaun anda. Kami akan menghantar pautan untuk menetapkan semula kata laluan baharu.',
+                  'Enter your account email address. We will send you a link to set a new password.'
+                )}
+              </p>
+              <label>Email</label>
+              <input
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                type="email"
+                autoComplete="email"
+                placeholder="you@email.com"
+              />
+              <div className="auth-actions">
+                <button type="submit" disabled={authBusy}>
+                  {authBusy ? '...' : msg('Hantar Pautan Reset', 'Send Reset Link')}
+                </button>
+                <button type="button" className="secondary" disabled={authBusy} onClick={() => switchAuthView('login')}>
+                  {msg('Kembali Log Masuk', 'Back to Log In')}
+                </button>
+              </div>
+            </form>
+          )}
+
           <p className="muted" style={{ fontSize: 11.5, textAlign: 'center', marginTop: 14 }}>
             {msg('Dengan log masuk atau mendaftar, anda bersetuju dengan ', 'By logging in or signing up, you agree to our ')}
             <button
