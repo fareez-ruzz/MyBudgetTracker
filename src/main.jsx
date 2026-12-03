@@ -1494,65 +1494,59 @@ function App() {
     setBusy(false);
   }
 
-  async function loadAccounts() {
-    const uid = session.user.id;
-
-    const { data: existing, error: checkError } = await supabase
-      .from('accounts')
-      .select('id')
-      .eq('user_id', uid)
-      .limit(1);
-
-    if (checkError) {
-      setNotice('Accounts: ' + checkError.message);
+async function auth(mode) {
+    if (!supabase) {
+      setAuthMsg(msg('Cloud belum disambungkan. Semak fail .env.', 'Cloud not connected. Check .env file.'));
       return;
     }
-
-    if (!existing || existing.length === 0) {
-      const seed = [
-        { user_id: uid, name: 'Akaun Simpanan', account_type: 'bank', opening_balance: 388.33 },
-        { user_id: uid, name: 'Akaun Perbelanjaan', account_type: 'bank', opening_balance: 1179.28 },
-        { user_id: uid, name: 'TNG eWallet', account_type: 'ewallet', opening_balance: 171.76 },
-        { user_id: uid, name: 'Cash / Wallet', account_type: 'cash', opening_balance: 50 },
-      ];
-      const { error: seedError } = await supabase.from('accounts').insert(seed);
-      if (seedError) {
-        setNotice('Accounts seed: ' + seedError.message);
-        return;
-      }
-    }
-
-    const [a, b, c] = await Promise.all([
-      supabase.from('accounts').select('*').eq('user_id', uid).order('created_at'),
-      supabase.from('account_entries').select('*').eq('user_id', uid),
-      supabase.from('transfers').select('*').eq('user_id', uid).order('transfer_date', { ascending: false }),
-    ]);
-
-    if (a.error || b.error || c.error) {
-      setNotice('Account loading: ' + (a.error || b.error || c.error).message);
-      return;
-    }
-
-    const loadedAccounts = a.data || [];
-    setAccounts(loadedAccounts);
-    setAccountEntries(b.data || []);
-    setTransfers(c.data || []);
-
-    if (loadedAccounts.length) {
-      const bankList = loadedAccounts.filter(x => x.account_type === 'bank');
-      const defaultExpenseAcc = bankList[1]?.id || bankList[0]?.id || loadedAccounts[0].id;
-      setExpenseAccount(prev => (loadedAccounts.some(x => x.id === prev) ? prev : defaultExpenseAcc));
-      setIncAccount(prev => (loadedAccounts.some(x => x.id === prev) ? prev : defaultExpenseAcc));
-      setRecAccount(prev => (loadedAccounts.some(x => x.id === prev) ? prev : defaultExpenseAcc));
-      setDebtPayAccount(prev => (loadedAccounts.some(x => x.id === prev) ? prev : defaultExpenseAcc));
-      setFromAccount(prev => (loadedAccounts.some(x => x.id === prev) ? prev : loadedAccounts[0].id));
-      setToAccount(prev =>
-        loadedAccounts.some(x => x.id === prev) ? prev : loadedAccounts[1]?.id || loadedAccounts[0].id
+    if (!email.trim() || !password) {
+      setAuthMsg(
+        msg(
+          'Sila masukkan alamat e-mel dan kata laluan (minimum 6 aksara).',
+          'Please enter your email address and password (minimum 6 characters).'
+        )
       );
+      return;
     }
+    if (password.length < 6) {
+      setAuthMsg(
+        msg(
+          'Kata laluan mestilah sekurang-kurangnya 6 aksara.',
+          'Password must be at least 6 characters long.'
+        )
+      );
+      return;
+    }
+    setAuthBusy(true);
+    setAuthMsg('');
+    isManualLoginRef.current = true;
+    const r =
+      mode === 'signup'
+        ? await supabase.auth.signUp({
+            email,
+            password,
+            options: {
+              data: {
+                username: email.split('@')[0],
+                accepted_legal_version: LEGAL_VERSION,
+                accepted_legal_at: new Date().toISOString(),
+              },
+            },
+          })
+        : await supabase.auth.signInWithPassword({ email, password });
+    if (r.error) {
+      isManualLoginRef.current = false;
+    }
+    setAuthMsg(
+      r.error?.message ||
+        (mode === 'signup'
+          ? msg('Semak email untuk pengesahan akaun.', 'Check your email to confirm your account.')
+          : msg('Berjaya log masuk.', 'Signed in successfully.'))
+    );
+    setAuthBusy(false);
   }
 
-async function handleForgotPassword() {
+  async function handleForgotPassword() {
     if (!supabase) return;
     const cleanEmail = email.trim();
     if (!cleanEmail) {
@@ -1578,6 +1572,78 @@ async function handleForgotPassword() {
             `Password reset link sent to ${cleanEmail}. Please check your Inbox or Spam folder.`
           )
     );
+  }
+
+  async function handleSaveNewPassword(e) {
+    e.preventDefault();
+    if (!newPasswordInput || newPasswordInput.length < 6 || submitting) return;
+    setSubmitting(true);
+    const { error } = await supabase.auth.updateUser({ password: newPasswordInput });
+    setSubmitting(false);
+    if (error) {
+      setNotice(error.message);
+      return;
+    }
+    setRecoveryMode(false);
+    setNewPasswordInput('');
+    setNotice(msg('Kata laluan baharu berjaya disimpan!', 'New password saved successfully!'));
+  }
+
+  async function acceptLegalNotice() {
+    if (!session || submitting) return;
+    setSubmitting(true);
+    const ok = await updateUserMeta({
+      accepted_legal_version: LEGAL_VERSION,
+      accepted_legal_at: new Date().toISOString(),
+    });
+    setSubmitting(false);
+    if (ok) {
+      setRequireConsentBanner(false);
+      setShowLegalModal(false);
+      setNotice(
+        msg(
+          'Terima kasih! Persetujuan Notis Privasi & Terma Penggunaan telah direkodkan.',
+          'Thank you! Your Privacy Notice & Terms acceptance has been recorded.'
+        )
+      );
+    }
+  }
+
+  async function resetAllUserData() {
+    if (!session || submitting) return;
+    setSubmitting(true);
+    const uid = session.user.id;
+    const tables = [
+      'account_entries',
+      'transactions',
+      'tng_entries',
+      'savings_entries',
+      'income_entries',
+      'recurring_rules',
+      'debts',
+      'transfers',
+      'monthly_budgets',
+      'accounts',
+    ];
+    for (const tbl of tables) {
+      await supabase.from(tbl).delete().eq('user_id', uid);
+    }
+    await updateUserMeta({
+      savings_account_ids: [],
+      savings_goals: [],
+      recurring_incomes: [],
+    });
+    setSubmitting(false);
+    setShowResetConfirm(false);
+    setNotice(
+      msg(
+        'Semua data dan rekod anda telah dikosongkan sepenuhnya.',
+        'All your records and data have been completely reset.'
+      )
+    );
+    await loadAccounts();
+    await loadBudget(month);
+    await loadRecords(month);
   }
 
   const daysInSelectedMonth = monthEnd(month);
