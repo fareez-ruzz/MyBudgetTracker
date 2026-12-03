@@ -566,6 +566,7 @@ const QUICK_PRESETS = [
 const TNG_LOW_THRESHOLD = 20;
 const MAX_ACCOUNTS = 10;
 const IDLE_TIMEOUT_MS = 30 * 60 * 1000;
+const LEGAL_VERSION = '2026-12-v1';
 
 /* --- CUSTOM LIQUID GLASS SELECT DROPDOWN (PORTAL) --- */
 function GlassSelect({ value, onChange, options, placeholder = 'Select...' }) {
@@ -949,6 +950,11 @@ function App() {
 
   const isManualLoginRef = useRef(false);
   const [showWelcome, setShowWelcome] = useState(false);
+  const [showLegalModal, setShowLegalModal] = useState(false);
+  const [requireConsentBanner, setRequireConsentBanner] = useState(false);
+  const [showResetConfirm, setShowResetConfirm] = useState(false);
+  const [recoveryMode, setRecoveryMode] = useState(false);
+  const [newPasswordInput, setNewPasswordInput] = useState('');
   const [editingUsername, setEditingUsername] = useState(false);
   const [newUsername, setNewUsername] = useState('');
 
@@ -1176,12 +1182,24 @@ function App() {
   useEffect(() => {
     if (!supabase) return;
     supabase.auth.getSession().then(({ data }) => {
-      setSession(data.session);
+      const s = data.session;
+      setSession(s);
+      if (s && s.user?.user_metadata?.accepted_legal_version !== LEGAL_VERSION) {
+        setRequireConsentBanner(true);
+      }
     });
     const {
       data: { subscription },
     } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
+      if (event === 'PASSWORD_RECOVERY') {
+        setRecoveryMode(true);
+      }
+      if (s && s.user?.user_metadata?.accepted_legal_version !== LEGAL_VERSION) {
+        setRequireConsentBanner(true);
+      } else {
+        setRequireConsentBanner(false);
+      }
       if (event === 'SIGNED_IN' && s && isManualLoginRef.current) {
         setShowWelcome(true);
         isManualLoginRef.current = false;
@@ -1547,7 +1565,13 @@ function App() {
         ? await supabase.auth.signUp({
             email,
             password,
-            options: { data: { username: email.split('@')[0] } },
+            options: {
+              data: {
+                username: email.split('@')[0],
+                accepted_legal_version: LEGAL_VERSION,
+                accepted_legal_at: new Date().toISOString(),
+              },
+            },
           })
         : await supabase.auth.signInWithPassword({ email, password });
     if (r.error) {
@@ -1560,6 +1584,106 @@ function App() {
           : msg('Berjaya log masuk.', 'Signed in successfully.'))
     );
     setAuthBusy(false);
+  }
+
+  async function handleForgotPassword() {
+    if (!supabase) return;
+    const cleanEmail = email.trim();
+    if (!cleanEmail) {
+      setAuthMsg(
+        msg(
+          'Sila masukkan alamat e-mel anda di atas dahulu, kemudian klik Lupa kata laluan.',
+          'Please enter your email address above first, then click Forgot password.'
+        )
+      );
+      return;
+    }
+    setAuthBusy(true);
+    setAuthMsg('');
+    const { error } = await supabase.auth.resetPasswordForEmail(cleanEmail, {
+      redirectTo: window.location.origin,
+    });
+    setAuthBusy(false);
+    setAuthMsg(
+      error
+        ? error.message
+        : msg(
+            `Pautan tetapan semula kata laluan telah dihantar ke ${cleanEmail}. Semak Inbox atau Spam anda.`,
+            `Password reset link sent to ${cleanEmail}. Please check your Inbox or Spam folder.`
+          )
+    );
+  }
+
+  async function handleSaveNewPassword(e) {
+    e.preventDefault();
+    if (!newPasswordInput || newPasswordInput.length < 6 || submitting) return;
+    setSubmitting(true);
+    const { error } = await supabase.auth.updateUser({ password: newPasswordInput });
+    setSubmitting(false);
+    if (error) {
+      setNotice(error.message);
+      return;
+    }
+    setRecoveryMode(false);
+    setNewPasswordInput('');
+    setNotice(msg('Kata laluan baharu berjaya disimpan!', 'New password saved successfully!'));
+  }
+
+  async function acceptLegalNotice() {
+    if (!session || submitting) return;
+    setSubmitting(true);
+    const ok = await updateUserMeta({
+      accepted_legal_version: LEGAL_VERSION,
+      accepted_legal_at: new Date().toISOString(),
+    });
+    setSubmitting(false);
+    if (ok) {
+      setRequireConsentBanner(false);
+      setShowLegalModal(false);
+      setNotice(
+        msg(
+          'Terima kasih! Persetujuan Notis Privasi & Terma Penggunaan telah direkodkan.',
+          'Thank you! Your Privacy Notice & Terms acceptance has been recorded.'
+        )
+      );
+    }
+  }
+
+  async function resetAllUserData() {
+    if (!session || submitting) return;
+    setSubmitting(true);
+    const uid = session.user.id;
+    const tables = [
+      'account_entries',
+      'transactions',
+      'tng_entries',
+      'savings_entries',
+      'income_entries',
+      'recurring_rules',
+      'debts',
+      'transfers',
+      'monthly_budgets',
+      'accounts',
+    ];
+    for (const tbl of tables) {
+      await supabase.from(tbl).delete().eq('user_id', uid);
+    }
+    await updateUserMeta({
+      savings_account_ids: [],
+      savings_goals: [],
+      recurring_incomes: [],
+    });
+    setSubmitting(false);
+    setShowResetConfirm(false);
+    setNotice(
+      msg(
+        'Semua data dan rekod anda telah dikosongkan sepenuhnya.',
+        'All your records and data have been completely reset.'
+      )
+    );
+    await loadAccounts();
+    await loadBudget(month);
+    await loadRecords(month);
   }
 
   const daysInSelectedMonth = monthEnd(month);
@@ -3360,6 +3484,90 @@ function App() {
     { value: 'yearly', label: 'Yearly' },
   ];
 
+  const legalModalNode = showLegalModal && (
+    <div className="modal-overlay" onClick={() => !requireConsentBanner && setShowLegalModal(false)}>
+      <div className="glass-modal" onClick={e => e.stopPropagation()} style={{ maxWidth: 540 }}>
+        <div className="section-head" style={{ marginBottom: 10 }}>
+          <div>
+            <h3>{msg('Notis Privasi & Terma Penggunaan', 'Privacy Notice & Terms of Use')}</h3>
+            <p className="muted" style={{ fontSize: 11.5 }}>
+              {msg('Selaras Akta Perlindungan Data Peribadi Malaysia 2010 · Kemas kini Dis 2026', 'Aligned with Malaysia Personal Data Protection Act 2010 · Updated Dec 2026')}
+            </p>
+          </div>
+          {!requireConsentBanner && (
+            <button type="button" className="icon-btn" onClick={() => setShowLegalModal(false)}>
+              ×
+            </button>
+          )}
+        </div>
+
+        <div
+          style={{
+            maxHeight: '55vh',
+            overflowY: 'auto',
+            paddingRight: 4,
+            display: 'grid',
+            gap: 12,
+            fontSize: 12.5,
+            lineHeight: 1.6,
+          }}
+        >
+          <div className="welcome-summary" style={{ margin: 0 }}>
+            <b>{msg('1. Data Peribadi yang Dikumpul', '1. Personal Data Collected')}</b>
+            <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+              {msg(
+                'Kami hanya mengumpul alamat e-mel, nama paparan pengguna, dan rekod kewangan yang anda masukkan sendiri seperti pendapatan, perbelanjaan, bajet, bil tetap, hutang, tabung simpanan serta gambar resit pilihan.',
+                'We only collect your email address, display username, and financial records that you voluntarily enter such as income, expenses, budgets, recurring bills, debts, savings goals, and optional receipt images.'
+              )}
+            </p>
+          </div>
+
+          <div className="welcome-summary" style={{ margin: 0 }}>
+            <b>{msg('2. Tujuan & Keselamatan Storan', '2. Purpose & Storage Security')}</b>
+            <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+              {msg(
+                'Data anda digunakan semata-mata untuk mengendalikan fungsi pengurusan bajet peribadi anda. Semua rekod disimpan di pelayan awan Supabase dengan perlindungan Row-Level Security dan storan resit peribadi — hanya akaun anda sahaja yang mempunyai akses kepada rekod anda.',
+                'Your data is used strictly to provide your personal budgeting features. All records are stored on Supabase cloud infrastructure protected by Row-Level Security and private storage buckets — only your authenticated account can access your records.'
+              )}
+            </p>
+          </div>
+
+          <div className="welcome-summary" style={{ margin: 0 }}>
+            <b>{msg('3. Tiada Perkongsian Pihak Ketiga & Hak Anda', '3. No Third-Party Sharing & Your Rights')}</b>
+            <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+              {msg(
+                'Kami tidak pernah menjual, menyewa, atau berkongsi maklumat kewangan anda kepada mana-mana pengiklan atau pihak ketiga. Anda berhak mengeksport salinan penuh data anda dalam format CSV, Excel atau PDF serta memadam semua rekod anda pada bila-bila masa.',
+                'We never sell, rent, or share your personal financial data with third-party advertisers. You may export a full copy of your data in CSV, Excel, or PDF format and permanently reset or delete your records at any time.'
+              )}
+            </p>
+          </div>
+
+          <div className="welcome-summary" style={{ margin: 0 }}>
+            <b>{msg('4. Terma Penggunaan & Penafian', '4. Terms of Use & Disclaimer')}</b>
+            <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+              {msg(
+                'My Budget Tracker ialah alat bantuan pengurusan kewangan peribadi dan bukan nasihat kewangan, cukai, atau pelaburan berlesen. Anda bertanggungjawab menjaga kerahsiaan kata laluan anda. Sesi akan log keluar secara automatik selepas 30 minit tidak aktif.',
+                'My Budget Tracker is a personal budgeting utility and does not constitute licensed financial, tax, or investment advice. You are responsible for keeping your password secure. Sessions automatically log out after 30 minutes of inactivity.'
+              )}
+            </p>
+          </div>
+        </div>
+
+        <div style={{ marginTop: 16 }}>
+          {session && requireConsentBanner ? (
+            <button type="button" className="primary" style={{ width: '100%' }} disabled={submitting} onClick={acceptLegalNotice}>
+              {submitting ? '...' : msg('Saya Faham & Setuju', 'I Understand & Agree')}
+            </button>
+          ) : (
+            <button type="button" className="primary" style={{ width: '100%' }} onClick={() => setShowLegalModal(false)}>
+              {msg('Tutup', 'Close')}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+
   if (!session)
     return (
       <div className="auth-wrap">
@@ -3368,6 +3576,9 @@ function App() {
             <div className="logo">
               <Wallet size={23} />
             </div>
+            <button type="button" className="lang-toggle" onClick={toggleLang}>
+              <Globe size={13} /> {lang === 'bm' ? 'BM · EN' : 'EN · BM'}
+            </button>
           </div>
           <p className="eyebrow">{t.eyebrow}</p>
           <h1>
@@ -3375,7 +3586,18 @@ function App() {
           </h1>
           <label>Email</label>
           <input value={email} onChange={e => setEmail(e.target.value)} type="email" placeholder="you@email.com" />
-          <label>Password</label>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: 14, marginBottom: 6 }}>
+            <label style={{ margin: 0 }}>Password</label>
+            <button
+              type="button"
+              className="text-btn"
+              style={{ fontSize: 11.5 }}
+              disabled={authBusy}
+              onClick={handleForgotPassword}
+            >
+              {msg('Lupa kata laluan?', 'Forgot password?')}
+            </button>
+          </div>
           <input
             value={password}
             onChange={e => setPassword(e.target.value)}
@@ -3390,13 +3612,96 @@ function App() {
               {t.signupBtn}
             </button>
           </div>
+          <p className="muted" style={{ fontSize: 11.5, textAlign: 'center', marginTop: 14 }}>
+            {msg('Dengan log masuk atau mendaftar, anda bersetuju dengan ', 'By logging in or signing up, you agree to our ')}
+            <button
+              type="button"
+              className="text-btn"
+              style={{ fontSize: 11.5, textDecoration: 'underline', display: 'inline' }}
+              onClick={() => setShowLegalModal(true)}
+            >
+              {msg('Notis Privasi & Terma Penggunaan', 'Privacy Notice & Terms of Use')}
+            </button>
+            .
+          </p>
           {authMsg && <p className="notice">{authMsg}</p>}
         </div>
+        {legalModalNode}
       </div>
     );
 
   return (
     <div className="app">
+      {legalModalNode}
+
+      {/* PASSWORD RECOVERY MODAL */}
+      {recoveryMode && (
+        <div className="modal-overlay">
+          <div className="glass-modal" onClick={e => e.stopPropagation()}>
+            <div className="section-head">
+              <div>
+                <h3>{msg('Tetapkan Kata Laluan Baharu', 'Set New Password')}</h3>
+                <p className="muted">{msg('Masukkan kata laluan baharu untuk akaun anda.', 'Enter a new password for your account.')}</p>
+              </div>
+              <button type="button" className="icon-btn" onClick={() => setRecoveryMode(false)}>
+                ×
+              </button>
+            </div>
+            <form className="form" onSubmit={handleSaveNewPassword}>
+              <label>{msg('Kata laluan baharu · min 6 aksara', 'New password · min 6 characters')}</label>
+              <input
+                type="password"
+                minLength={6}
+                required
+                autoFocus
+                value={newPasswordInput}
+                onChange={e => setNewPasswordInput(e.target.value)}
+                placeholder="Minimum 6 characters"
+              />
+              <button type="submit" className="primary" disabled={submitting}>
+                {submitting ? '...' : t.saveChanges}
+              </button>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* RESET ALL USER DATA CONFIRMATION MODAL */}
+      {showResetConfirm && (
+        <div className="modal-overlay" onClick={() => setShowResetConfirm(false)}>
+          <div className="glass-modal" onClick={e => e.stopPropagation()}>
+            <div className="section-head">
+              <div>
+                <h3 className="red">{msg('Padam & Set Semula Semua Data?', 'Reset & Delete All My Data?')}</h3>
+                <p className="muted">
+                  {msg(
+                    'Tindakan ini akan memadam semua rekod bajet, pendapatan, perbelanjaan, bil tetap, hutang, dan pindahan anda secara kekal.',
+                    'This will permanently delete all your budgets, income, expenses, recurring bills, debts, and transfers.'
+                  )}
+                </p>
+              </div>
+              <button type="button" className="icon-btn" onClick={() => setShowResetConfirm(false)}>
+                ×
+              </button>
+            </div>
+            <div className="auth-actions">
+              <button
+                type="button"
+                className="primary"
+                style={{ background: 'linear-gradient(135deg, #e11d48, #f43f5e)' }}
+                disabled={submitting}
+                onClick={resetAllUserData}
+              >
+                {submitting ? '...' : msg('Ya, Padam Semua', 'Yes, Reset Everything')}
+              </button>
+              <button type="button" className="secondary" onClick={() => setShowResetConfirm(false)}>
+                {t.cancel}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* FLOATING LIQUID GLASS TOAST POPUP */}
       {notice && (
         <div className="toast-container" onClick={() => setNotice('')}>
@@ -4475,6 +4780,47 @@ function App() {
 
         {tab === 'overview' && (
           <>
+            {requireConsentBanner && (
+              <div className="alert" style={{ borderColor: 'var(--accent)', alignItems: 'center' }}>
+                <ShieldAlert size={18} />
+                <div style={{ flex: 1 }}>
+                  <b>{msg('Kemas Kini Notis Privasi & Terma Penggunaan', 'Updated Privacy Notice & Terms of Use')}</b>
+                  <p>
+                    {msg(
+                      'Kami telah menambah Notis Privasi & Terma Penggunaan selaras PDPA untuk melindungi data kewangan anda.',
+                      'We have published our PDPA-aligned Privacy Notice & Terms of Use to keep your financial data protected.'
+                    )}
+                  </p>
+                </div>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button type="button" className="secondary-btn small-btn" onClick={() => setShowLegalModal(true)}>
+                    {msg('Baca Notis', 'Read Notice')}
+                  </button>
+                  <button type="button" className="primary small-btn" disabled={submitting} onClick={acceptLegalNotice}>
+                    {msg('Setuju', 'Agree')}
+                  </button>
+                </div>
+              </div>
+            )}
+
+            {budget.income === 0 && !budgetLoading && (
+              <div className="alert">
+                <Sparkles size={18} />
+                <div style={{ flex: 1 }}>
+                  <b>{msg('Selamat datang! Mulakan dengan 2 langkah mudah:', 'Welcome! Get started in 2 quick steps:')}</b>
+                  <p>
+                    {msg(
+                      'Pertama, tetapkan gaji bulanan anda di tab Bajet untuk agihan automatik 70/10/20, atau rekod pendapatan pertama anda di tab Pendapatan.',
+                      'First, set your monthly income in the Budget tab for automatic 70/10/20 splitting, or log your first income in the Income tab.'
+                    )}
+                  </p>
+                </div>
+                <button type="button" className="secondary-btn small-btn" onClick={() => setTab('budget')}>
+                  {msg('Tetapkan Bajet →', 'Set Budget →')}
+                </button>
+              </div>
+            )}
+
             <section className="hero-grid">
               <div className="panel main-balance">
                 <div className="panel-top">
@@ -5948,11 +6294,31 @@ function App() {
         )}
 
         <footer>
-          My Budget Tracker · {monthLabel} ·{' '}
-          {msg(
-            'Rekod anda disimpan dengan selamat dalam akaun Supabase sendiri.',
-            'Your records are stored securely in your own Supabase account.'
-          )}
+          <div>
+            My Budget Tracker · {monthLabel} ·{' '}
+            {msg(
+              'Rekod anda disimpan dengan selamat dalam akaun Supabase sendiri.',
+              'Your records are stored securely in your own Supabase account.'
+            )}
+          </div>
+          <div style={{ marginTop: 8, display: 'flex', justifyContent: 'center', gap: 16, flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="text-btn"
+              style={{ fontSize: 12, textDecoration: 'underline' }}
+              onClick={() => setShowLegalModal(true)}
+            >
+              {msg('Notis Privasi & Terma Penggunaan', 'Privacy Notice & Terms of Use')}
+            </button>
+            <button
+              type="button"
+              className="text-btn"
+              style={{ fontSize: 12, color: 'var(--red)' }}
+              onClick={() => setShowResetConfirm(true)}
+            >
+              {msg('Set Semula Semua Data Saya', 'Reset All My Data')}
+            </button>
+          </div>
         </footer>
       </main>
     </div>
