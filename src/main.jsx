@@ -816,23 +816,49 @@ function GlassDatePicker({ value, onChange, lang = 'en', allowClear = false }) {
   );
 }
 
-/* --- CUSTOM LIQUID GLASS MONTH PICKER --- */
+/* --- CUSTOM LIQUID GLASS MONTH PICKER (PORTAL) --- */
 function GlassMonthPicker({ value, onChange, label, lang }) {
   const [open, setOpen] = useState(false);
   const [pickerYear, setPickerYear] = useState(() => Number(value.slice(0, 4)));
+  const [coords, setCoords] = useState({ top: 0, left: 0 });
   const ref = useRef(null);
+  const popRef = useRef(null);
 
   useEffect(() => {
     setPickerYear(Number(value.slice(0, 4)));
   }, [value]);
 
+  const updatePos = () => {
+    if (!ref.current) return;
+    const rect = ref.current.getBoundingClientRect();
+    const maxLeft = Math.max(12, window.innerWidth - 284);
+    setCoords({
+      top: rect.bottom + 8,
+      left: Math.min(rect.left, maxLeft),
+    });
+  };
+
   useEffect(() => {
+    if (!open) return;
+    updatePos();
     const handleOutside = e => {
-      if (ref.current && !ref.current.contains(e.target)) setOpen(false);
+      if (
+        ref.current &&
+        !ref.current.contains(e.target) &&
+        (!popRef.current || !popRef.current.contains(e.target))
+      ) {
+        setOpen(false);
+      }
     };
+    window.addEventListener('scroll', updatePos, true);
+    window.addEventListener('resize', updatePos);
     document.addEventListener('mousedown', handleOutside);
-    return () => document.removeEventListener('mousedown', handleOutside);
-  }, []);
+    return () => {
+      window.removeEventListener('scroll', updatePos, true);
+      window.removeEventListener('resize', updatePos);
+      document.removeEventListener('mousedown', handleOutside);
+    };
+  }, [open]);
 
   const shortMonths = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 
@@ -842,51 +868,57 @@ function GlassMonthPicker({ value, onChange, label, lang }) {
         <span>{label}</span>
         <CalendarDays size={14} style={{ opacity: 0.75 }} />
       </button>
-      {open && (
-        <div className="month-popover">
-          <div className="month-popover-head">
-            <button type="button" className="icon-btn" onClick={() => setPickerYear(y => y - 1)}>
-              <ChevronLeft size={15} />
-            </button>
-            <b>{pickerYear}</b>
-            <button type="button" className="icon-btn" onClick={() => setPickerYear(y => y + 1)}>
-              <ChevronRight size={15} />
-            </button>
-          </div>
-          <div className="month-popover-grid">
-            {shortMonths.map((mName, idx) => {
-              const mStr = `${pickerYear}-${String(idx + 1).padStart(2, '0')}`;
-              const active = mStr === value;
-              return (
-                <button
-                  type="button"
-                  key={mStr}
-                  className={`month-popover-cell ${active ? 'active' : ''}`}
-                  onClick={() => {
-                    onChange(mStr);
-                    setOpen(false);
-                  }}
-                >
-                  {mName}
-                </button>
-              );
-            })}
-          </div>
-          <div className="month-popover-foot">
-            <button
-              type="button"
-              className="text-btn"
-              style={{ fontSize: 11.5 }}
-              onClick={() => {
-                onChange(currentMonth());
-                setOpen(false);
-              }}
-            >
-              {lang === 'bm' ? 'Bulan ini' : 'This month'}
-            </button>
-          </div>
-        </div>
-      )}
+      {open &&
+        createPortal(
+          <div
+            ref={popRef}
+            className="month-popover"
+            style={{ top: coords.top, left: coords.left }}
+          >
+            <div className="month-popover-head">
+              <button type="button" className="icon-btn" onClick={() => setPickerYear(y => y - 1)}>
+                <ChevronLeft size={15} />
+              </button>
+              <b>{pickerYear}</b>
+              <button type="button" className="icon-btn" onClick={() => setPickerYear(y => y + 1)}>
+                <ChevronRight size={15} />
+              </button>
+            </div>
+            <div className="month-popover-grid">
+              {shortMonths.map((mName, idx) => {
+                const mStr = `${pickerYear}-${String(idx + 1).padStart(2, '0')}`;
+                const active = mStr === value;
+                return (
+                  <button
+                    type="button"
+                    key={mStr}
+                    className={`month-popover-cell ${active ? 'active' : ''}`}
+                    onClick={() => {
+                      onChange(mStr);
+                      setOpen(false);
+                    }}
+                  >
+                    {mName}
+                  </button>
+                );
+              })}
+            </div>
+            <div className="month-popover-foot">
+              <button
+                type="button"
+                className="text-btn"
+                style={{ fontSize: 11.5 }}
+                onClick={() => {
+                  onChange(currentMonth());
+                  setOpen(false);
+                }}
+              >
+                {lang === 'bm' ? 'Bulan ini' : 'This month'}
+              </button>
+            </div>
+          </div>,
+          document.body
+        )}
     </div>
   );
 }
@@ -3413,10 +3445,10 @@ function App() {
                 {lang === 'bm' ? (
                   <>
                     <p>
-                      • Baki bajet keperluan bulan ini: <b>{money(remaining)}</b>
+                      • Baki bajet keperluan bulan ini: <b className="nowrap">{money(remaining)}</b>
                     </p>
                     <p>
-                      • Jumlah baki semua akaun: <b>{money(totalAccountBalance)}</b>
+                      • Jumlah baki semua akaun: <b className="nowrap">{money(totalAccountBalance)}</b>
                     </p>
                     {nearOrDoneGoals.map(g => {
                       const pct = Math.min(100, Math.round((safeNum(g.saved) / safeNum(g.target)) * 100));
@@ -3440,10 +3472,10 @@ function App() {
                 ) : (
                   <>
                     <p>
-                      • Remaining needs budget this month: <b>{money(remaining)}</b>
+                      • Remaining needs budget this month: <b className="nowrap">{money(remaining)}</b>
                     </p>
                     <p>
-                      • Total balance across all accounts: <b>{money(totalAccountBalance)}</b>
+                      • Total balance across all accounts: <b className="nowrap">{money(totalAccountBalance)}</b>
                     </p>
                     {nearOrDoneGoals.map(g => {
                       const pct = Math.min(100, Math.round((safeNum(g.saved) / safeNum(g.target)) * 100));
@@ -3963,12 +3995,16 @@ function App() {
             <HandCoins size={17} /> {t.nav.debts}
           </button>
           <button className={tab === 'savings' ? 'active' : ''} onClick={() => setTab('savings')}>
-            <Vault size={17} /> {t.nav.savings}
+            <Vault size={17} />
+            <span className="nav-label-full">{t.nav.savings}</span>
+            <span className="nav-label-short">{msg('Tabung', 'Savings')}</span>
           </button>
 
           <span className="nav-group-label">{t.groups.records}</span>
           <button className={tab === 'report' ? 'active' : ''} onClick={() => setTab('report')}>
-            <TrendingUp size={17} /> {t.nav.report}
+            <TrendingUp size={17} />
+            <span className="nav-label-full">{t.nav.report}</span>
+            <span className="nav-label-short">{msg('Laporan', 'Report')}</span>
           </button>
         </nav>
         <div className="side-bottom">
@@ -4167,7 +4203,7 @@ function App() {
 
                     return (
                       <div className="recent" key={item.id}>
-                        <div>
+                        <div className="recent-main">
                           <div className="income-row-title">
                             <b>{item.source_name}</b>
                             <span className={`badge ${item.status}`}>
@@ -4181,34 +4217,38 @@ function App() {
                             {displayNote ? ' · ' + displayNote : ''}
                           </small>
                         </div>
-                        <strong className={item.status === 'received' ? 'green' : ''}>
-                          +{money(item.amount)}
-                        </strong>
-                        {item.status === 'expected' && (
-                          <button
-                            type="button"
-                            className="secondary-btn small-btn"
-                            disabled={submitting}
-                            onClick={() => markIncomeReceived(item)}
-                          >
-                            Mark Received
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          onClick={() => beginEditIncome(item)}
-                          title="Edit"
-                        >
-                          <Settings size={15} />
-                        </button>
-                        <button
-                          className="icon-btn"
-                          onClick={() => removeIncome(item.id)}
-                          title="Delete"
-                        >
-                          <Trash2 size={15} />
-                        </button>
+                        <div className="recent-right">
+                          <strong className={item.status === 'received' ? 'green' : ''}>
+                            +{money(item.amount)}
+                          </strong>
+                          <div className="recent-actions">
+                            {item.status === 'expected' && (
+                              <button
+                                type="button"
+                                className="secondary-btn small-btn"
+                                disabled={submitting}
+                                onClick={() => markIncomeReceived(item)}
+                              >
+                                Mark Received
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              className="icon-btn"
+                              onClick={() => beginEditIncome(item)}
+                              title="Edit"
+                            >
+                              <Settings size={15} />
+                            </button>
+                            <button
+                              className="icon-btn"
+                              onClick={() => removeIncome(item.id)}
+                              title="Delete"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        </div>
                       </div>
                     );
                   })
@@ -5089,7 +5129,7 @@ function App() {
                     const st = getRecurringStatus(r.next_due_date);
                     return (
                       <div className="recent" key={r.id} style={{ opacity: r.active ? 1 : 0.5 }}>
-                        <div>
+                        <div className="recent-main">
                           <div className="income-row-title">
                             <b>{r.title}</b>
                             {r.active ? (
@@ -5104,33 +5144,37 @@ function App() {
                             {r.last_paid_date ? ` · Last paid: ${r.last_paid_date}` : ''}
                           </small>
                         </div>
-                        <strong>{money(r.amount)}</strong>
-                        {r.active && (
-                          <button
-                            type="button"
-                            className="secondary-btn small-btn"
-                            disabled={submitting}
-                            onClick={() => markRecurringPaid(r)}
-                          >
-                            {t.recMarkPaid}
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          onClick={() => beginEditRecurring(r)}
-                          title="Edit"
-                        >
-                          <Settings size={15} />
-                        </button>
-                        <button
-                          type="button"
-                          className="icon-btn"
-                          onClick={() => removeRecurringRule(r.id)}
-                          title="Delete"
-                        >
-                          <Trash2 size={15} />
-                        </button>
+                        <div className="recent-right">
+                          <strong>{money(r.amount)}</strong>
+                          <div className="recent-actions">
+                            {r.active && (
+                              <button
+                                type="button"
+                                className="secondary-btn small-btn"
+                                disabled={submitting}
+                                onClick={() => markRecurringPaid(r)}
+                              >
+                                {t.recMarkPaid}
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              className="icon-btn"
+                              onClick={() => beginEditRecurring(r)}
+                              title="Edit"
+                            >
+                              <Settings size={15} />
+                            </button>
+                            <button
+                              type="button"
+                              className="icon-btn"
+                              onClick={() => removeRecurringRule(r.id)}
+                              title="Delete"
+                            >
+                              <Trash2 size={15} />
+                            </button>
+                          </div>
+                        </div>
                       </div>
                     );
                   })
@@ -5210,7 +5254,7 @@ function App() {
                           : 0;
                       return (
                         <div className="recent" key={d.id}>
-                          <div>
+                          <div className="recent-main">
                             <div className="income-row-title">
                               <b>{d.title}</b>
                               <span className={`badge ${left <= 0.001 ? 'received' : 'due'}`}>
@@ -5222,34 +5266,38 @@ function App() {
                               {d.due_date ? ` · Due: ${d.due_date}` : ''}
                             </small>
                           </div>
-                          <strong className="red">{money(left)}</strong>
-                          {left > 0.001 && (
-                            <button
-                              type="button"
-                              className="secondary-btn small-btn"
-                              onClick={() => openDebtPaymentModal(d)}
-                            >
-                              {t.debtPayBtn}
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            className="secondary-btn small-btn"
-                            onClick={() => openDebtTopUpModal(d)}
-                          >
-                            {t.debtAddMoreBtn}
-                          </button>
-                          <button
-                            type="button"
-                            className="icon-btn"
-                            onClick={() => beginEditDebt(d)}
-                            title="Edit"
-                          >
-                            <Settings size={15} />
-                          </button>
-                          <button className="icon-btn" onClick={() => removeDebtRecord(d.id)} title="Delete">
-                            <Trash2 size={15} />
-                          </button>
+                          <div className="recent-right">
+                            <strong className="red">{money(left)}</strong>
+                            <div className="recent-actions">
+                              {left > 0.001 && (
+                                <button
+                                  type="button"
+                                  className="secondary-btn small-btn"
+                                  onClick={() => openDebtPaymentModal(d)}
+                                >
+                                  {t.debtPayBtn}
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                className="secondary-btn small-btn"
+                                onClick={() => openDebtTopUpModal(d)}
+                              >
+                                {t.debtAddMoreBtn}
+                              </button>
+                              <button
+                                type="button"
+                                className="icon-btn"
+                                onClick={() => beginEditDebt(d)}
+                                title="Edit"
+                              >
+                                <Settings size={15} />
+                              </button>
+                              <button className="icon-btn" onClick={() => removeDebtRecord(d.id)} title="Delete">
+                                <Trash2 size={15} />
+                              </button>
+                            </div>
+                          </div>
                         </div>
                       );
                     })
@@ -5271,7 +5319,7 @@ function App() {
                           : 0;
                       return (
                         <div className="recent" key={d.id}>
-                          <div>
+                          <div className="recent-main">
                             <div className="income-row-title">
                               <b>{d.title}</b>
                               <span className={`badge ${left <= 0.001 ? 'received' : 'upcoming'}`}>
@@ -5283,34 +5331,38 @@ function App() {
                               {d.due_date ? ` · Due: ${d.due_date}` : ''}
                             </small>
                           </div>
-                          <strong className="green">{money(left)}</strong>
-                          {left > 0.001 && (
-                            <button
-                              type="button"
-                              className="secondary-btn small-btn"
-                              onClick={() => openDebtPaymentModal(d)}
-                            >
-                              {t.debtSettleBtn}
-                            </button>
-                          )}
-                          <button
-                            type="button"
-                            className="secondary-btn small-btn"
-                            onClick={() => openDebtTopUpModal(d)}
-                          >
-                            {t.debtAddMoreBtn}
-                          </button>
-                          <button
-                            type="button"
-                            className="icon-btn"
-                            onClick={() => beginEditDebt(d)}
-                            title="Edit"
-                          >
-                            <Settings size={15} />
-                          </button>
-                          <button className="icon-btn" onClick={() => removeDebtRecord(d.id)} title="Delete">
-                            <Trash2 size={15} />
-                          </button>
+                          <div className="recent-right">
+                            <strong className="green">{money(left)}</strong>
+                            <div className="recent-actions">
+                              {left > 0.001 && (
+                                <button
+                                  type="button"
+                                  className="secondary-btn small-btn"
+                                  onClick={() => openDebtPaymentModal(d)}
+                                >
+                                  {t.debtSettleBtn}
+                                </button>
+                              )}
+                              <button
+                                type="button"
+                                className="secondary-btn small-btn"
+                                onClick={() => openDebtTopUpModal(d)}
+                              >
+                                {t.debtAddMoreBtn}
+                              </button>
+                              <button
+                                type="button"
+                                className="icon-btn"
+                                onClick={() => beginEditDebt(d)}
+                                title="Edit"
+                              >
+                                <Settings size={15} />
+                              </button>
+                              <button className="icon-btn" onClick={() => removeDebtRecord(d.id)} title="Delete">
+                                <Trash2 size={15} />
+                              </button>
+                            </div>
+                          </div>
                         </div>
                       );
                     })

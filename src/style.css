@@ -356,19 +356,23 @@ input:not([type='checkbox']):not([type='file']):focus {
 }
 
 .month-popover {
-  position: absolute;
-  top: calc(100% + 10px);
-  left: 0;
-  width: 268px;
-  z-index: 260;
+  position: fixed;
+  width: 272px;
+  z-index: 9999;
   background: var(--glass-bg-strong);
-  backdrop-filter: blur(32px) saturate(200%);
-  -webkit-backdrop-filter: blur(32px) saturate(200%);
+  backdrop-filter: blur(38px) saturate(210%);
+  -webkit-backdrop-filter: blur(38px) saturate(210%);
   border: 1px solid var(--glass-border-highlight);
-  box-shadow: 0 24px 52px -12px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.35);
+  box-shadow: 0 26px 56px -10px rgba(0, 0, 0, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.45);
   border-radius: 22px;
   padding: 14px;
   animation: popUp 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+[data-theme='light'] .month-popover,
+[data-theme='light'] .glass-select-menu,
+[data-theme='light'] .glass-date-popover {
+  background: rgba(255, 255, 255, 0.97);
 }
 
 .month-popover-head {
@@ -1687,14 +1691,40 @@ footer {
   }
 }
 
+.nowrap {
+  white-space: nowrap;
+}
+
+.nav-label-short {
+  display: none;
+}
+
+.recent-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.recent-right {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.recent-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 @media (max-width: 860px) {
   .app {
     grid-template-columns: 1fr;
-    padding: 12px 12px 88px;
+    padding: 12px 12px calc(92px + env(safe-area-inset-bottom, 0px));
   }
 
   .toast-container {
-    bottom: 84px;
+    bottom: calc(84px + env(safe-area-inset-bottom, 0px));
     right: 12px;
     width: calc(100% - 24px);
   }
@@ -1702,12 +1732,12 @@ footer {
   .sidebar {
     position: fixed;
     top: auto;
-    bottom: 10px;
+    bottom: max(10px, env(safe-area-inset-bottom, 10px));
     left: 10px;
     right: 10px;
     height: auto;
     z-index: 50;
-    padding: 8px;
+    padding: 6px 8px;
     border-radius: 22px;
     background: var(--glass-bg-strong);
   }
@@ -1721,21 +1751,31 @@ footer {
   .sidebar nav {
     flex-direction: row;
     margin: 0;
-    gap: 4px;
+    gap: 6px;
     overflow-x: auto;
     scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
 
   .sidebar nav::-webkit-scrollbar {
     display: none;
   }
 
+  .nav-label-full {
+    display: none;
+  }
+
+  .nav-label-short {
+    display: inline;
+  }
+
   .sidebar nav button {
+    flex-shrink: 0;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 4px;
-    padding: 8px 10px;
+    padding: 8px 11px;
     font-size: 10.5px;
     min-width: 68px;
     text-align: center;
@@ -1746,17 +1786,96 @@ footer {
     display: inline-flex;
   }
 
+  /* Compact 2-column grids on mobile so cards don't waste vertical height */
+  .stat-grid.three-col {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  .stat-grid.three-col > .panel:last-child {
+    grid-column: 1 / -1;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .stat-grid.three-col > .panel:last-child .stat-icon {
+    display: none;
+  }
+
+  .forecast-grid {
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+  }
+
+  /* Clean 2-row card layout for Income, Recurring, Debts on mobile */
+  .recent {
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 8px;
+  }
+
+  .recent-main {
+    flex: 1 1 60%;
+    min-width: 150px;
+  }
+
+  .recent-right {
+    display: contents;
+  }
+
+  .recent-right > strong {
+    margin-left: auto;
+    font-size: 14px;
+    white-space: nowrap;
+  }
+
+  .recent-actions {
+    width: 100%;
+    justify-content: flex-end;
+    padding-top: 2px;
+  }
+
+  .badge {
+    white-space: nowrap;
+  }
+
+  /* Prevent Monthly 20% Savings & Budget Health headers from squishing RM amounts */
+  .panel > .section-head {
+    flex-wrap: wrap;
+  }
+
+  .category-head {
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+
+  /* Compact mobile calendar cells so RM amounts stay single-line */
+  .calendar-grid {
+    gap: 4px;
+  }
+
+  .calendar-day {
+    min-height: 54px;
+    padding: 5px 4px;
+    border-radius: 12px;
+  }
+
+  .calendar-day small {
+    font-size: 8.5px;
+    white-space: nowrap;
+    letter-spacing: -0.3px;
+  }
+
   .hero-grid,
   .content-grid,
-  .stat-grid.three-col,
   .budget-input-grid.two-col,
   .split-cards,
   .add-category,
   .add-account-grid,
   .tabung-form-grid,
   .transaction-filters,
-  .category-edit-row,
-  .forecast-grid {
+  .category-edit-row {
     grid-template-columns: 1fr;
   }
 }
