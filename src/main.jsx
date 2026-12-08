@@ -3854,7 +3854,7 @@ async function copyPreviousMonthBudget() {
                 onChange={e => setSignupUsername(e.target.value)}
                 type="text"
                 autoComplete="username"
-                placeholder={msg('cth. Areezwan', 'e.g. Areezwan')}
+                placeholder={msg('cth. Adam', 'e.g. Adam')}
               />
               <label>Email</label>
               <input
