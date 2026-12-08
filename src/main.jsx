@@ -1583,10 +1583,10 @@ function App() {
 
     if (!existing || existing.length === 0) {
       const seed = [
-        { user_id: uid, name: 'Akaun Simpanan', account_type: 'bank', opening_balance: 388.33 },
-        { user_id: uid, name: 'Akaun Perbelanjaan', account_type: 'bank', opening_balance: 1179.28 },
-        { user_id: uid, name: 'TNG eWallet', account_type: 'ewallet', opening_balance: 171.76 },
-        { user_id: uid, name: 'Cash / Wallet', account_type: 'cash', opening_balance: 50 },
+        { user_id: uid, name: 'Akaun Simpanan', account_type: 'bank', opening_balance: 0 },
+        { user_id: uid, name: 'Akaun Perbelanjaan', account_type: 'bank', opening_balance: 0 },
+        { user_id: uid, name: 'TNG eWallet', account_type: 'ewallet', opening_balance: 0 },
+        { user_id: uid, name: 'Cash / Wallet', account_type: 'cash', opening_balance: 0 },
       ];
       const { error: seedError } = await supabase.from('accounts').insert(seed);
       if (seedError) {
