@@ -21,6 +21,7 @@ import {
   FileText,
   Globe,
   HandCoins,
+  HelpCircle,
   Landmark,
   Lock,
   LogOut,
@@ -963,6 +964,7 @@ function App() {
   const [showWelcome, setShowWelcome] = useState(false);
   const [showLegalModal, setShowLegalModal] = useState(false);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
+  const [showGuideModal, setShowGuideModal] = useState(false);
   const [feedbackText, setFeedbackText] = useState('');
   const [requireConsentBanner, setRequireConsentBanner] = useState(false);
   const [showResetConfirm, setShowResetConfirm] = useState(false);
@@ -3957,6 +3959,146 @@ async function copyPreviousMonthBudget() {
   return (
     <div className="app">
       {legalModalNode}
+      {showGuideModal && (
+        <div className="modal-overlay" onClick={() => setShowGuideModal(false)}>
+          <div className="glass-modal" onClick={e => e.stopPropagation()} style={{ maxWidth: 540 }}>
+            <div className="section-head" style={{ marginBottom: 10 }}>
+              <div>
+                <h3>{msg('Panduan Mula Pantas', 'Quick Start Guide')}</h3>
+                <p className="muted" style={{ fontSize: 11.5 }}>
+                  {msg(
+                    '4 langkah mudah untuk mula urus kewangan 70 / 10 / 20 anda.',
+                    '4 simple steps to start managing your 70 / 10 / 20 budget.'
+                  )}
+                </p>
+              </div>
+              <button type="button" className="icon-btn" onClick={() => setShowGuideModal(false)}>
+                ×
+              </button>
+            </div>
+
+            <div
+              style={{
+                maxHeight: '58vh',
+                overflowY: 'auto',
+                paddingRight: 4,
+                display: 'grid',
+                gap: 10,
+                fontSize: 12.5,
+                lineHeight: 1.55,
+              }}
+            >
+              <div className="welcome-summary" style={{ margin: 0 }}>
+                <div className="section-head" style={{ marginBottom: 4 }}>
+                  <b>{msg('1. Semak Baki Akaun Sebenar', '1. Set Your Real Account Balances')}</b>
+                  <button
+                    type="button"
+                    className="text-btn"
+                    style={{ fontSize: 11.5 }}
+                    onClick={() => {
+                      setTab('accounts');
+                      setShowGuideModal(false);
+                    }}
+                  >
+                    {msg('Buka Akaun →', 'Open Accounts →')}
+                  </button>
+                </div>
+                <p className="muted" style={{ fontSize: 12 }}>
+                  {msg(
+                    'Pergi ke tab Akaun dan klik ikon gear pada setiap bank, TNG eWallet, atau Tunai untuk masukkan baki sebenar anda hari ini. Tandakan akaun mana yang digunakan sebagai Simpanan (20%).',
+                    'Go to the Accounts tab and click the gear icon on each bank, eWallet, or Cash wallet to enter your current real balance. Mark which account(s) count as Savings (20%).'
+                  )}
+                </p>
+              </div>
+
+              <div className="welcome-summary" style={{ margin: 0 }}>
+                <div className="section-head" style={{ marginBottom: 4 }}>
+                  <b>{msg('2. Tetapkan Gaji & Bajet 70 / 10 / 20', '2. Set Income & 70 / 10 / 20 Budget')}</b>
+                  <button
+                    type="button"
+                    className="text-btn"
+                    style={{ fontSize: 11.5 }}
+                    onClick={() => {
+                      setTab('budget');
+                      setShowGuideModal(false);
+                    }}
+                  >
+                    {msg('Buka Bajet →', 'Open Budget →')}
+                  </button>
+                </div>
+                <p className="muted" style={{ fontSize: 12 }}>
+                  {msg(
+                    'Masukkan gaji bulanan anda di tab Bajet (atau rekod di tab Pendapatan). Sistem terus kira 70% Keperluan, 10% Kehendak, dan 20% Simpanan. Untuk keperluan tidak tetap (ubat, gunting rambut), guna mod Fleksibel (Baki 70%).',
+                    'Enter your monthly income in the Budget tab (or log it in Income). The app automatically splits 70% Needs, 10% Wants, and 20% Savings. Use Flexible mode for irregular essentials like medicine or haircuts.'
+                  )}
+                </p>
+              </div>
+
+              <div className="welcome-summary" style={{ margin: 0 }}>
+                <div className="section-head" style={{ marginBottom: 4 }}>
+                  <b>{msg('3. Daftarkan Bil Tetap & Hutang', '3. Add Recurring Bills & Debts')}</b>
+                  <button
+                    type="button"
+                    className="text-btn"
+                    style={{ fontSize: 11.5 }}
+                    onClick={() => {
+                      setTab('recurring');
+                      setShowGuideModal(false);
+                    }}
+                  >
+                    {msg('Buka Bil Tetap →', 'Open Recurring →')}
+                  </button>
+                </div>
+                <p className="muted" style={{ fontSize: 12 }}>
+                  {msg(
+                    'Masukkan komitmen bulanan (bil telefon, internet, sewa) di tab Bil Tetap supaya bajet dikunci automatik dan peringatan aktif. Rekod pinjaman atau hutang di tab Hutang.',
+                    'Add fixed monthly bills (phone, internet, rent) in the Recurring tab so your budget auto-locks and reminders trigger on time. Track loans or money owed in the Debts tab.'
+                  )}
+                </p>
+              </div>
+
+              <div className="welcome-summary" style={{ margin: 0 }}>
+                <div className="section-head" style={{ marginBottom: 4 }}>
+                  <b>{msg('4. Rekod Belanja & Pindahan Harian', '4. Log Daily Expenses & Transfers')}</b>
+                  <button
+                    type="button"
+                    className="text-btn"
+                    style={{ fontSize: 11.5 }}
+                    onClick={() => {
+                      setTab('expenses');
+                      setShowGuideModal(false);
+                    }}
+                  >
+                    {msg('Buka Belanja →', 'Open Expenses →')}
+                  </button>
+                </div>
+                <p className="muted" style={{ fontSize: 12 }}>
+                  {msg(
+                    'Gunakan tab Belanja (atau butang Quick-Add satu klik) untuk rekod perbelanjaan harian. Jika anda top-up TNG atau alih duit ke akaun simpanan, guna Pindahan di tab Akaun supaya ia tidak dikira sebagai belanja.',
+                    'Use the Expenses tab (or one-tap Quick-Add chips) to log daily spending. When topping up TNG or moving cash to savings, use Transfer in the Accounts tab so it is not counted as an expense.'
+                  )}
+                </p>
+              </div>
+
+              <div className="welcome-summary" style={{ margin: 0 }}>
+                <b>{msg('Tip: Pasang ke Skrin Utama Telefon', 'Tip: Add to Phone Home Screen')}</b>
+                <p className="muted" style={{ fontSize: 12, marginTop: 4 }}>
+                  {msg(
+                    'iPhone (Safari): Tekan ikon Share → View More → Add to Home Screen. Android (Chrome): Tekan menu ⋮ → Add to Home screen / Install app.',
+                    'iPhone (Safari): Tap Share → View More → Add to Home Screen. Android (Chrome): Tap menu ⋮ → Add to Home screen / Install app.'
+                  )}
+                </p>
+              </div>
+            </div>
+
+            <div style={{ marginTop: 16 }}>
+              <button type="button" className="primary" style={{ width: '100%' }} onClick={() => setShowGuideModal(false)}>
+                {msg('Faham, Mula Urus Bajet', 'Got it, Start Budgeting')}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
       {showFeedbackModal && (
         <div className="modal-overlay" onClick={() => setShowFeedbackModal(false)}>
           <div className="glass-modal" onClick={e => e.stopPropagation()} style={{ maxWidth: 440 }}>
@@ -4718,6 +4860,14 @@ async function copyPreviousMonthBudget() {
             </div>
           </div>
           <div className="header-actions">
+            <button
+              type="button"
+              className="lang-toggle"
+              onClick={() => setShowGuideModal(true)}
+              title={msg('Panduan Pengguna', 'User Guide')}
+            >
+              <HelpCircle size={14} /> {msg('Panduan', 'Guide')}
+            </button>
             <button type="button" className="lang-toggle" onClick={toggleLang} title="Switch Language">
               <Globe size={14} /> {lang === 'bm' ? 'BM · EN' : 'EN · BM'}
             </button>
@@ -5225,9 +5375,14 @@ async function copyPreviousMonthBudget() {
                     )}
                   </p>
                 </div>
-                <button type="button" className="secondary-btn small-btn" onClick={() => setTab('budget')}>
-                  {msg('Tetapkan Bajet →', 'Set Budget →')}
-                </button>
+                <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+                  <button type="button" className="secondary-btn small-btn" onClick={() => setShowGuideModal(true)}>
+                    <HelpCircle size={14} /> {msg('Baca Panduan', 'Read Guide')}
+                  </button>
+                  <button type="button" className="primary small-btn" onClick={() => setTab('budget')}>
+                    {msg('Tetapkan Bajet →', 'Set Budget →')}
+                  </button>
+                </div>
               </div>
             )}
 
